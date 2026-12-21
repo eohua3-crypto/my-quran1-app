@@ -24,7 +24,7 @@ button{font-family:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f3b2c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 
 <style>
@@ -229,6 +229,9 @@ button{font-family:inherit;color:inherit}
 .book:not(.sp) .leaf{inset:0}
 .face>.page,.face>.cover{height:100%;box-sizing:border-box}
 .toast{bottom:46px!important}
+#inst{position:fixed;z-index:200;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#201a08;border:0;border-radius:999px;padding:14px 30px;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 0 0 3px rgba(0,0,0,.25),0 8px 30px rgba(225,189,98,.55);animation:instp 2s ease-in-out infinite}
+@keyframes instp{50%{transform:translateX(-50%) scale(1.05)}}
+#inst[hidden]{display:none}
 </style>
 <div id="intro" aria-label="مقدمة">
   <canvas id="ic"></canvas>
@@ -813,6 +816,16 @@ addEventListener('resize',()=>{if(ov.classList.contains('on'))fit()});
     setTimeout(()=>{on=false;cancelAnimationFrame(raf);$('intro').remove();},1200);}
   setTimeout(()=>{if(!done)$('ib').classList.add('open')},3600);setTimeout(finish,6000);
   $('iskip').onclick=finish;
+})();
+
+/* ---------- التثبيت كتطبيق بضغطة واحدة ---------- */
+(function(){
+  let dp=null;const btn=document.createElement('button');btn.id='inst';btn.hidden=true;btn.textContent='⬇ ثبّت التطبيق على جهازك';document.body.append(btn);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn.hidden=false;});
+  btn.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(_){}dp=null;btn.hidden=true;};
+  addEventListener('appinstalled',()=>{btn.hidden=true;});
+  if(matchMedia('(display-mode: standalone)').matches)btn.remove();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 
 </script>
