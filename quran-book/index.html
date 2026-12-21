@@ -275,6 +275,7 @@ button{font-family:inherit;color:inherit}
 .ctl2 button{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(225,189,98,.5);font-size:22px;color:#fff;cursor:pointer}
 .ctl2 .play{background:#ffd770;color:#201a08;border-color:#ffd770;width:64px;height:64px;font-weight:700}
 .ctl2 button:disabled{opacity:.3}
+.ctl2 .aut{width:auto;border-radius:999px;padding:0 14px;font-size:16px;height:42px}.ctl2 .aut.on{background:rgba(255,215,112,.25);border-color:#ffd770}
 </style>
 <div id="intro" aria-label="مقدمة">
   <canvas id="ic"></canvas>
@@ -314,7 +315,7 @@ button{font-family:inherit;color:inherit}
     <div class="vbig" id="vbig"></div>
     <div class="scn" id="scn"><canvas id="cv"></canvas><div class="cm" id="capm"></div><div class="cg" id="capg"></div><div class="fin" id="fin"></div></div>
     <div class="thumbs" id="thumbs"></div>
-    <div class="ctl2"><button id="vp" aria-label="الآية السابقة">⏮</button><button id="pl" class="play" aria-label="إيقاف مؤقت">❚❚</button><button id="vn" aria-label="الآية التالية">⏭</button></div>
+    <div class="ctl2"><button id="vp" aria-label="الآية السابقة">⏮</button><button id="pl" class="play" aria-label="إيقاف مؤقت">❚❚</button><button id="vn" aria-label="الآية التالية">⏭</button><button id="aut" class="aut">متتابع</button></div>
   </div>
   <div id="pT" class="panel" hidden><div class="taf" id="taf"></div></div>
 </div>
@@ -742,13 +743,17 @@ $('back').onclick=()=>{stopAudio();$('app').hidden=true;$('lib').hidden=false;};
 
 /* ---------- شاشة التدبّر السينمائية ---------- */
 const ov=$('ov');
-const st={v:0,i:-1,t0:0,paused:false,raf:0,tl:[],fb:false,fin:false,wt:0,ft:0,big:'',typedN:0};
+const st={v:0,i:-1,t0:0,paused:false,raf:0,tl:[],fb:false,fin:false,auto:false,wt:0,ft:0,big:'',typedN:0};
+const IMGMAP={'بسم':'bism','الله':'allah','الرحمن':'rahman','الرحيم':'raheem','الحمد':'hamd','لله':'lillah','رب':'rabb','العلمين':'alamin','ملك':'malik','يوم':'yawm','الدين':'deen','إياك':'iyyaka','وإياك':'iyyaka','نعبد':'nabud','نستعين':'nastaeen','اهدنا':'ihdina','الصرط':'sirat','صرط':'sirat','المستقيم':'mustaqeem','الذين':'alladhina','عليهم':'alayhim','المغضوب':'maghdoub','ولا':'wala','الضآلين':'dalleen'};
+const IMGC={};
+function imgFor(x){if(!SUR||SUR.id!==1)return null;const k=IMGMAP[x[0].replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/ٱ/g,'ا')];if(!k)return null;
+  let i=IMGC[k];if(!i){i=IMGC[k]=new Image();i.src='img/'+k+'.jpg';}return i.complete&&i.naturalWidth?i:null;}
 const emo=x=>x[4]||EM[x[3]]||'✨';
 const wlen=x=>x[0].replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').length+1.2;
 function timeline(dur){const w=V[st.v].w,ws=w.map(wlen),sum=ws.reduce((a,b)=>a+b,0);let a=.12;const span=Math.max(1,dur-.3);return ws.map(x=>{const s=a;a+=x/sum*span;return s;});}
 function thumbs(){const box=$('thumbs');box.innerHTML='';
   V[st.v].w.forEach((x,i)=>{const d=document.createElement('div');d.className='th';d.dataset.i=i;const cv=document.createElement('canvas');cv.width=96;cv.height=64;
-    const sc=cv.getContext('2d'),oc=c,ow=W,oh=H;c=sc;W=96;H=64;try{c.fillStyle='#070a1c';c.fillRect(0,0,96,64);c.lineCap='round';S[x[3]](3.2,48,32,32);}catch(_){}c=oc;W=ow;H=oh;
+    const sc=cv.getContext('2d'),oc=c,ow=W,oh=H;c=sc;W=96;H=64;try{const im=imgFor(x);c.fillStyle='#070a1c';c.fillRect(0,0,96,64);if(im)c.drawImage(im,0,-16,96,96);else{c.lineCap='round';S[x[3]](3.2,48,32,32);}}catch(_){}c=oc;W=ow;H=oh;
     const s=document.createElement('span');s.textContent=x[0];d.append(cv,s);box.append(d);});}
 function showVerse(i){const k=PAGES.slice(1).findIndex(a=>a.includes(i));if(k<0)return;const ci=SP?3+k:2+k;const n=SP?Math.ceil(ci/2):ci;if(n!==cur){autoT.forEach(clearTimeout);cur=n;layout();}}
 function markVerse(i){document.querySelectorAll('.verse.cur').forEach(x=>x.classList.remove('cur'));if(i>=0)document.querySelectorAll('.verse[data-v="'+i+'"]').forEach(x=>x.classList.add('cur'));}
@@ -774,7 +779,7 @@ function setWord(i){const w=V[st.v].w;if(i===st.i)return;st.i=Math.max(0,Math.mi
 function finish(){if(st.fin)return;st.fin=true;
   document.querySelectorAll('#thumbs .th').forEach(b=>{b.classList.add('done');b.classList.remove('act')});
   $('fin').innerHTML='<div class="fv">'+esc(V[st.v].m)+'</div><div class="fs">'+esc(SUR.name)+' · '+AR(st.v+1)+'</div>';$('fin').classList.add('on');SFX.chime(7);
-  clearTimeout(st.ft);st.ft=setTimeout(()=>{if(!st.paused&&ov.classList.contains('on')){if(st.v<V.length-1)gotoVerse(1);else{$('pl').textContent='↺';}}},3600);}
+  clearTimeout(st.ft);st.ft=setTimeout(()=>{if(st.auto&&!st.paused&&ov.classList.contains('on')){if(st.v<V.length-1)gotoVerse(1);else{$('pl').textContent='↺';}}},3600);}
 function loop(){cancelAnimationFrame(st.raf);const f=()=>{if(!ov.classList.contains('on'))return;
   const n=V[st.v].w.length;
   if(!st.fin){
@@ -783,10 +788,13 @@ function loop(){cancelAnimationFrame(st.raf);const f=()=>{if(!ov.classList.conta
   }
   const x=V[st.v].w[Math.max(0,st.i)],t=performance.now()/1000-st.t0,sc=x[3];
   c.clearRect(0,0,W,H);c.globalAlpha=Math.min(1,t*1.6);c.lineCap='round';
-  S[sc](t,W/2,H/2,Math.min(W,H)/2);
-  const k=Math.min(1,t*2.4),pop=k<1?(k*1.25):(1+.06*Math.sin(t*2.2));
+  const IM=imgFor(x);
+  if(IM){const z=1.04+Math.min(.12,t*.012),s=Math.max(W,H)*z;c.drawImage(IM,(W-s)/2,(H-s)/2,s,s);c.globalAlpha=1;
+    const g=c.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(3,5,15,0)');g.addColorStop(1,'rgba(3,5,15,.82)');c.fillStyle=g;c.fillRect(0,H*.45,W,H*.55);}
+  else S[sc](t,W/2,H/2,Math.min(W,H)/2);
+  if(!IM){const k=Math.min(1,t*2.4),pop=k<1?(k*1.25):(1+.06*Math.sin(t*2.2));
   c.globalAlpha=Math.min(1,t*3);c.font=Math.round(Math.min(W,H)*.2*pop)+'px "Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='left';c.textBaseline='middle';
-  c.fillText(emo(x),14,Math.min(W,H)*.17+Math.sin(t*2)*3);c.globalAlpha=1;
+  c.fillText(emo(x),14,Math.min(W,H)*.17+Math.sin(t*2)*3);c.globalAlpha=1;}
   const tn=Math.min(st.big.length,Math.floor(t*26));if(tn!==st.typedN){st.typedN=tn;$('capm').textContent=st.big.slice(0,tn);}
   st.raf=requestAnimationFrame(f);};st.raf=requestAnimationFrame(f);}
 function closeOv(){clearTimeout(st.ft);stopAudio();ov.classList.remove('vis');setTimeout(()=>{ov.classList.remove('on');cancelAnimationFrame(st.raf)},420);}
@@ -892,6 +900,9 @@ const SFX=(()=>{let ac=null,mute=false;
   tap(){tone(660,0,.12,.04,'sine');}
  };})();
 addEventListener('pointerdown',()=>{try{SFX.tap&&0}catch(_){}},{once:true});
+
+$('aut').onclick=()=>{st.auto=!st.auto;$('aut').classList.toggle('on',st.auto);$('aut').textContent=st.auto?'متتابع ✓':'متتابع';if(st.auto&&st.fin){clearTimeout(st.ft);st.ft=setTimeout(()=>gotoVerse(1),800);}};
+setTimeout(()=>{try{Object.values(IMGMAP).forEach(k=>{if(!IMGC[k]){const i=IMGC[k]=new Image();i.src='img/'+k+'.jpg';}})}catch(_){}},1500);
 
 </script>
 </body>
