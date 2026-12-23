@@ -170,7 +170,7 @@ function pointerEnd(e){
   if(g.x0<W*.24){turn(1,{top:g.y0<H/2});hideTip();}else if(g.x0>W*.8)turn(-1,{top:g.y0<H/2});
 }
 leaf.addEventListener('pointerup',pointerEnd);leaf.addEventListener('pointercancel',e=>{if(G&&G.drag){G=null;release(0)}else G=null;});
-addEventListener('keydown',e=>{if(!$('scene').hidden)return;if(e.key==='ArrowLeft')turn(1);else if(e.key==='ArrowRight')turn(-1);});
+addEventListener('keydown',e=>{if(LV.on)return;if(e.key==='ArrowLeft')turn(1);else if(e.key==='ArrowRight')turn(-1);});
 
 /* ================= ذرّات الضوء في المشهد الخلفي ================= */
 function dustLoop(cv,count,opts){const c=cv.getContext('2d');let w,h,dpr,P=[];
@@ -184,48 +184,28 @@ function dustLoop(cv,count,opts){const c=cv.getContext('2d');let w,h,dpr,P=[];
     requestAnimationFrame(f);})(last);
   return{set run(v){run=v},resize:rs};}
 
-/* ================= المقدمة: الكتاب يهبط ثم يُفتح ================= */
-const cover3d=$('cover3d');let introDone=false,opening=false;
-const POSE_START='translateY(-115vh) rotateX(28deg) rotateZ(-9deg) scale(.58)';
-const POSE_REST='translateY(-1vh) rotateX(14deg) rotateZ(-3deg) scale(.56)';
+/* ================= المقدمة: كتاب ثلاثي الأبعاد يُفتح باللمس ================= */
+let introDone=false,opening=false,has3D=false;const C3=$('c3');
 async function playIntro(){
-  introDone=false;opening=false;document.body.classList.remove('reading');$('bar').style.removeProperty('opacity');
-  $('intro').hidden=false;cover3d.className='';idx=0;fill(front,0);fill(under,1);
-  book.style.transition='none';book.style.transform=POSE_START;book.getBoundingClientRect();book.style.transition='';
-  await sleep(400);if(opening)return;$('icap').classList.add('on');
-  await sleep(500);if(opening)return;book.style.transform=POSE_REST;
-  await sleep(1700);if(opening)return;book.classList.add('float');$('ihint').classList.add('on');$('skip').classList.add('on');
-  await sleep(store.get('seen',0)?1400:2600);if(!opening&&!introDone)fingerDemo();
-}
-async function fingerDemo(){
-  const f=$('finger'),r=book.getBoundingClientRect(),tx=r.left+r.width*.5,ty=r.top+r.height*.52;
-  const fw=f.getBoundingClientRect().width||120,fh=fw*391/360;
-  const at=(x,y,s=1)=>`translate(${x-fw*.71}px,${y-fh*.98}px) scale(${s})`;
-  f.style.transition='none';f.style.transform=at(innerWidth+fw,ty-innerHeight*.35);f.style.opacity='1';f.getBoundingClientRect();
-  f.style.transition='transform 1.5s cubic-bezier(.3,.7,.2,1)';f.style.transform=at(tx,ty-26);
-  await sleep(1550);if(opening){f.style.opacity='0';return}
-  f.style.transition='transform .22s ease-in';f.style.transform=at(tx,ty,.94);await sleep(220);
-  ripple(tx,ty);openBook();
-  f.style.transition='transform 1.1s ease, opacity .9s';f.style.transform=at(innerWidth+fw,innerHeight+fh);f.style.opacity='0';
+  introDone=false;opening=false;idx=1;fill(front,1);fill(under,2);
+  if(!has3D){finishIntro();return}
+  document.body.classList.remove('reading');document.body.classList.add('intro3');C3.hidden=false;C3.style.opacity=1;$('intro').hidden=false;
+  B3D.start({sound:{cover:()=>SFX.cover(),page:()=>SFX.page()}});
+  await sleep(500);if(opening)return;$('icap').classList.add('on');
+  await sleep(1300);if(opening)return;$('ihint').classList.add('on');$('skip').classList.add('on');
 }
 function ripple(x,y){const d=document.createElement('div');d.className='ripple';d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),900);}
-async function openBook(){
-  if(opening||introDone)return;opening=true;SFX.unlock();
-  $('ihint').classList.remove('on');$('skip').classList.remove('on');$('icap').classList.remove('on');
-  book.classList.remove('float');book.style.transform='none';
-  await sleep(650);document.body.classList.add('reading');
-  await sleep(500);SFX.cover();cover3d.classList.add('open');
-  await sleep(1500);cover3d.classList.add('gone');
-  await sleep(500);finishIntro();
-}
+if(window.B3D)B3D.onTap=(x,y)=>{if(introDone||opening)return;opening=true;SFX.unlock();ripple(x,y);
+  ['ihint','skip','icap'].forEach(k=>$(k).classList.remove('on'));
+  B3D.open(front.getBoundingClientRect(),finishIntro);};
 function finishIntro(){
-  introDone=true;opening=true;$('intro').hidden=true;cover3d.className='gone';book.classList.remove('float');book.style.transform='none';
-  document.body.classList.add('reading');store.set('seen',1);updateBar();
+  if(introDone)return;introDone=true;opening=true;document.body.classList.add('reading');document.body.classList.remove('intro3');
+  C3.style.opacity=0;setTimeout(()=>{if(introDone){B3D&&B3D.stop();C3.hidden=true;$('intro').hidden=true;}},900);
+  store.set('seen',1);updateBar();
   if(!store.get('turned',0)){$('tip').classList.add('on');setTimeout(hideTip,9000);}
 }
 function hideTip(){$('tip').classList.remove('on');store.set('turned',1);}
-book.addEventListener('click',e=>{if(!introDone&&!opening){const r=book.getBoundingClientRect();ripple(e.clientX,e.clientY);$('finger').style.opacity='0';openBook();}});
-$('skip').onclick=e=>{e.stopPropagation();opening=true;cover3d.className='open gone';finishIntro();};
+$('skip').onclick=e=>{e.stopPropagation();opening=true;finishIntro();};
 
 /* ================= التلاوة ================= */
 const READERS=[['Minshawy_Mujawwad_192kbps','المنشاوي · مجوَّد'],['Husary_Mujawwad_64kbps','الحصري · مجوَّد'],['Abdul_Basit_Murattal_192kbps','عبد الباسط · مرتَّل']];
@@ -251,95 +231,6 @@ async function reciteFrom(s,v){
 function stopRecite(){RC=null;stopAudio();$('reciteB').classList.remove('on');markVerse();}
 $('reciteB').onclick=()=>{if(RC){stopRecite();return}const p=PAGES[idx];if(p.t==='s')reciteFrom(p.s,p.from);else reciteFrom(1,0);};
 
-/* ================= مشهد الآية ================= */
-const SC={s:null,vi:0,i:0,phase:'',paused:false,timer:0,left:0,tEnd:0};
-const card=$('card'),frames=$('frames');
-const motes=dustLoop($('motes'),26,{col:'255,225,150',alpha:.55,r:[.8,2.4],v:.25,rise:.18});motes.run=false;
-let ambK=0;
-function setAmb(src){const im=$('amb').children;ambK^=1;const a=im[ambK],b=im[ambK^1];if(src){a.src=src;a.classList.add('on');}else a.classList.remove('on');b.classList.remove('on');}
-function addFrame(w,dur){
-  const fr=document.createElement('div');const k=1+Math.floor(Math.random()*4);
-  if(w[3]){fr.className='fr k'+k;fr.innerHTML=`<img src="img/${w[3]}.jpg" alt="">`;setAmb('img/'+w[3]+'.jpg');}
-  else{fr.className='fr ty';fr.innerHTML=`<div class="tw">${w[0]}</div>`;setAmb('');}
-  card.classList.toggle('tyw',!w[3]);fr.style.setProperty('--d',(dur/1000+2)+'s');frames.append(fr);fr.getBoundingClientRect();fr.classList.add('on');
-  const old=[...frames.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1300);
-}
-function openScene(sid,vi){
-  if(E.busy)return;stopRecite();SFX.soft();
-  const s=SUR_BY_ID[sid];Object.assign(SC,{s,vi,i:0,phase:'',paused:false});
-  const sc=$('scene');sc.hidden=false;requestAnimationFrame(()=>sc.classList.add('vis'));motes.resize();motes.run=true;
-  $('scNote').textContent=s.imgs?'':'صور مشاهد هذه السورة قيد الإعداد، فتظهر كل كلمة بخطّها المذهّب إلى أن تصل الصور.';
-  startVerse(vi);
-}
-function startVerse(vi){
-  clearTimeout(SC.timer);stopAudio();const s=SC.s;SC.vi=vi;const v=s.v[vi];
-  $('scTitle').textContent=`سورة ${s.name} · الآية ${ar(vi+1)}`;
-  $('vline').innerHTML=v.w.map((w,i)=>`<span class="w" data-i="${i}">${w[0]}</span>`).join(' ')+` <span class="an">${ar(vi+1)}</span>`;
-  $('segs').innerHTML=v.w.map(()=>'<i><b></b></i>').join('');
-  card.className='';frames.innerHTML='';$('scene').classList.remove('ended');
-  v.w.forEach(w=>{if(w[3]){const im=new Image();im.src='img/'+w[3]+'.jpg';}});
-  $('nextV').disabled=vi>=s.v.length-1;
-  setPaused(false);showWord(0);
-}
-async function showWord(i){
-  clearTimeout(SC.timer);stopAudio();const s=SC.s,v=s.v[SC.vi],w=v.w[i];SC.i=i;SC.phase='words';card.className='';
-  document.querySelectorAll('#vline .w').forEach((el,k)=>{el.classList.toggle('act',k===i);el.classList.toggle('done',k<i);});
-  const segs=[...$('segs').children];segs.forEach((el,k)=>{el.classList.toggle('done',k<i);const b=el.firstElementChild;b.style.transition='none';b.style.width=k<i?'100%':'0';});
-  const cap=$('cap');cap.classList.remove('in');$('cw').textContent=w[0];$('cm').textContent=w[1];$('cr').textContent=w[2]&&w[2]!=='—'?'الجذر: '+w[2]:'';
-  void cap.offsetWidth;cap.classList.add('in');
-  let hold=4200;addFrame(w,hold+1500);
-  const tok=SC.tok={};
-  const ok=await Promise.race([playSrc([wordURL(s.id,SC.vi,i)]),sleep(2500).then(()=>false)]);
-  if(SC.tok!==tok||SC.phase!=='words')return;
-  if(ok&&isFinite(A.duration))hold=Math.max(3800,A.duration*1000+2600);
-  const b=segs[i]&&segs[i].firstElementChild;if(b){b.getBoundingClientRect();b.style.transition=`width ${hold}ms linear`;b.style.width='100%';}
-  schedule(hold,()=>{if(i+1<v.w.length)showWord(i+1);else versePhase();});
-}
-function schedule(ms,fn){clearTimeout(SC.timer);SC.fn=fn;SC.tEnd=performance.now()+ms;SC.timer=setTimeout(fn,ms);}
-async function versePhase(){
-  clearTimeout(SC.timer);SC.fn=null;stopAudio();const s=SC.s,v=s.v[SC.vi];SC.phase='verse';card.className='verse';
-  $('verseCap').innerHTML=`<div class="lab">الآية كاملة · المعنى</div><p>${v.m}</p>`;
-  const withImg=v.w.find(w=>w[3]);addFrame(withImg||v.w[0],16000);
-  document.querySelectorAll('#vline .w').forEach(el=>{el.classList.remove('act','done');});
-  const weights=v.w.map(w=>strip(w[0]).length+1),tot=weights.reduce((a,b)=>a+b,0);
-  const tok=SC.tok={};
-  const ok=await playSrc(verseURLs(s.id,SC.vi),()=>{if(SC.tok===tok)endCard();});
-  if(SC.tok!==tok)return;
-  if(!ok){schedule(5200,endCard);return;}
-  A.ontimeupdate=()=>{if(SC.tok!==tok||!isFinite(A.duration))return;const p=A.currentTime/A.duration*tot;let acc=0;
-    document.querySelectorAll('#vline .w').forEach((el,k)=>{const a=acc;acc+=weights[k];el.classList.toggle('act',p>=a&&p<acc);el.classList.toggle('done',p>=acc);});};
-}
-function endCard(){
-  clearTimeout(SC.timer);stopAudio();A.ontimeupdate=null;SC.phase='end';card.className='end';$('scene').classList.add('ended');
-  document.querySelectorAll('#vline .w').forEach(el=>{el.classList.remove('act');el.classList.add('done');});
-  $('endM').textContent=SC.s.v[SC.vi].m;
-}
-function setPaused(p){SC.paused=p;$('pp').textContent=p?'▶':'❚❚';$('pp').setAttribute('aria-label',p?'تشغيل':'إيقاف مؤقت');
-  frames.querySelectorAll('img,.tw').forEach(el=>el.style.animationPlayState=p?'paused':'running');}
-$('pp').onclick=()=>{
-  if(SC.phase==='end'){startVerse(SC.vi);return}
-  if(!SC.paused){setPaused(true);SC.left=Math.max(0,SC.tEnd-performance.now());clearTimeout(SC.timer);try{A.pause()}catch(_){}
-    const b=$('segs').children[SC.i];if(b&&SC.phase==='words'){const bb=b.firstElementChild,wv=getComputedStyle(bb).width;bb.style.transition='none';bb.style.width=wv;}}
-  else{setPaused(false);if(A.src&&A.paused&&!A.ended&&A.currentTime>0)A.play().catch(()=>{});
-    if(SC.phase==='words'){const bb=$('segs').children[SC.i].firstElementChild;bb.getBoundingClientRect();bb.style.transition=`width ${SC.left}ms linear`;bb.style.width='100%';}
-    if(SC.fn)schedule(SC.left,SC.fn);}
-};
-$('nx').onclick=()=>{const n=SC.s.v[SC.vi].w.length;if(SC.phase==='words'){setPaused(false);SC.i+1<n?showWord(SC.i+1):versePhase();}else if(SC.phase==='verse')endCard();};
-$('pv').onclick=()=>{setPaused(false);if(SC.phase==='words')showWord(Math.max(0,SC.i-1));else showWord(SC.s.v[SC.vi].w.length-1);};
-$('vline').onclick=e=>{const w=e.target.closest('.w');if(w){setPaused(false);showWord(+w.dataset.i);}};
-$('segs').onclick=e=>{const k=[...$('segs').children].indexOf(e.target.closest('i'));if(k>=0){setPaused(false);showWord(k);}};
-$('again').onclick=()=>startVerse(SC.vi);
-$('nextV').onclick=()=>{if(SC.vi+1<SC.s.v.length)startVerse(SC.vi+1);};
-function closeScene(){clearTimeout(SC.timer);SC.tok={};stopAudio();A.ontimeupdate=null;SC.phase='';motes.run=false;const sc=$('scene');sc.classList.remove('vis');$('tafS').hidden=true;
-  setTimeout(()=>{sc.hidden=true;frames.innerHTML='';},700);}
-$('scClose').onclick=closeScene;$('toBook').onclick=closeScene;
-function openTaf(){const v=SC.s.v[SC.vi],t=v.t;
-  $('tafBody').innerHTML=(t.length?t.map(n=>`<div class="note ${n[0]}"><div class="s">${n[1]}</div><p>${n[2]}</p></div>`).join(''):
-    `<p class="tafnote">لا توجد ملاحظة موثّقة لهذه الآية من الميزان أو الأمثل فيما جُمع حتى الآن.</p>`)+
-    `<p class="tafnote">الملاحظات مختصرة بتصرّف من تفسير الميزان للعلّامة الطباطبائي والأمثل للشيخ مكارم الشيرازي، وليست نصًّا حرفيًّا.</p>`;
-  $('tafS').hidden=false;if(SC.phase==='words'&&!SC.paused)$('pp').click();}
-$('tafB').onclick=openTaf;$('taf2').onclick=openTaf;
-
 /* ================= القائمة ================= */
 function buildMenu(){
   $('mSur').innerHTML=SURAHS.map(s=>`<button type="button" data-s="${s.id}"><b>سورة ${s.name}</b><span>${s.info}</span></button>`).join('');
@@ -362,15 +253,15 @@ addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(E.busy||
   SURAHS.forEach(s=>s.page=PAGES.findIndex(p=>p.t==='s'&&p.s===s.id&&p.first));fill(front,idx);if(idx+1<PAGES.length)fill(under,idx+1);updateBar();},200);});
 async function boot(){
   sizeBook();
-  const imgs=['scene.jpg','cover_tall.jpg','page.jpg','page_plain.jpg','finger.png'].map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src='img/'+n;}));
+  const imgs=['page.jpg','page_plain.jpg'].map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src='img/'+n;}));
   await Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...imgs]),sleep(4000)]);
   try{await document.fonts.load('40px "Amiri Quran"');}catch(_){}
-  PAGES=paginate();fill(front,0);fill(under,1);
+  PAGES=paginate();fill(front,1);fill(under,2);idx=1;
+  try{await Promise.race([B3D.prepare(C3).then(()=>{has3D=true}),sleep(12000)]);}catch(_){has3D=false}
   dustLoop($('dust'),34,{col:'255,240,205',alpha:.5,r:[.6,1.8],v:.22,rise:.05});
   $('loader').classList.add('out');setTimeout(()=>$('loader').remove(),900);
   playIntro();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  setTimeout(()=>SURAHS[0].v.forEach(v=>v.w.forEach(w=>{if(w[3]){const i=new Image();i.src='img/'+w[3]+'.jpg';}})),3000);
 }
 const Q=new URLSearchParams(location.search);
 if(Q.has('debug'))addEventListener('error',e=>toast('خطأ: '+e.message));

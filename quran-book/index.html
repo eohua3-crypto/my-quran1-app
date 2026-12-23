@@ -9,10 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="live.css">
 </head>
 <body>
 
@@ -26,12 +24,12 @@
 <!-- التحميل -->
 <div id="loader"><div class="ring"></div><p>بسم الله</p></div>
 
+<canvas id="c3" hidden></canvas>
 <!-- المقدمة -->
 <div id="intro">
   <div id="icap">القرآن الكريم</div>
   <button id="skip" type="button">تخطَّ ›</button>
-  <div id="ihint">المس الكتاب ليُفتح</div>
-  <img id="finger" src="img/finger.png" alt="">
+  <div id="ihint">المس الكتاب ليُفتح · واسحبه لتديره</div>
 </div>
 
 <!-- الكتاب -->
@@ -45,7 +43,6 @@
       <div id="front" class="pg"></div>
       <div id="flapW"><div id="flap" class="pg back"><div class="fs"></div></div></div>
     </div>
-    <div id="cover3d"><div class="cf"></div><div class="cb"></div></div>
   </div>
 </div>
 
@@ -75,40 +72,15 @@
   </div>
 </div>
 
-<!-- مشهد الآية -->
-<div id="scene" aria-label="مشاهد الآية" hidden>
-  <div id="amb"><img alt=""><img alt=""></div>
-  <div class="sc-top">
-    <button id="scClose" class="ib" type="button" aria-label="العودة إلى الكتاب">✕</button>
-    <div id="scTitle"></div>
-    <button id="tafB" class="pill" type="button">التفسير</button>
-  </div>
-  <div id="vline"></div>
-  <div class="sc-main">
-    <div id="card">
-      <div id="frames"></div>
-      <canvas id="motes"></canvas>
-      <div class="vig"></div>
-      <div id="segs"></div>
-      <div id="cap"><div id="cw"></div><div id="cm"></div><div id="cr"></div></div>
-      <div id="verseCap"></div>
-      <div id="endc">
-        <p id="endM"></p>
-        <div class="eb">
-          <button id="again" type="button">↻ أعِد الآية</button>
-          <button id="taf2" type="button">التفسير</button>
-          <button id="nextV" type="button" class="gold">الآية التالية</button>
-        </div>
-        <button id="toBook" type="button" class="lnk">العودة إلى الكتاب</button>
-      </div>
-    </div>
-    <div class="sc-ctl">
-      <button id="pv" class="ib" type="button" aria-label="الكلمة السابقة">⏭</button>
-      <button id="pp" class="ib big" type="button" aria-label="إيقاف مؤقت">❚❚</button>
-      <button id="nx" class="ib" type="button" aria-label="الكلمة التالية">⏮</button>
-    </div>
-    <div id="scNote"></div>
-  </div>
+<!-- مشهد الآية الحيّ -->
+<div id="live" aria-label="مشاهد الآية" hidden>
+  <canvas id="lc"></canvas>
+  <div id="lref"></div>
+  <div id="lrows"></div>
+  <div id="ltop"><div id="lcount"></div><div style="display:flex;gap:8px"><button id="ltaf" class="lb" type="button">التفسير</button><button id="lclose" class="lb i" type="button" aria-label="العودة إلى الكتاب">✕</button></div></div>
+  <div id="linfo"><div id="lhd"></div><div><div id="lrt"></div><div id="lds"></div></div></div>
+  <div id="lsum"><p id="lmean"></p><div class="lbs"><button id="lnext" class="lb g" type="button">الآية التالية</button><button id="lagain" class="lb" type="button">إعادة الآية</button><button id="ltaf2" class="lb" type="button">التفسير</button><button id="lback" class="lb" type="button">العودة إلى الكتاب</button></div></div>
+  <div id="lctl"><button id="lpv" class="lb i" type="button" aria-label="الكلمة السابقة">❯</button><button id="lpp" class="lb i" type="button" aria-label="إيقاف مؤقت">❚❚</button><button id="lnx" class="lb i" type="button" aria-label="الكلمة التالية">❮</button><button id="lspd" class="lb" type="button"></button></div>
   <div id="tafS" class="sheet" hidden>
     <div class="sh-h"><b>التفسير · الميزان والأمثل</b><button class="x" data-close type="button">✕</button></div>
     <div class="sh-b" id="tafBody"></div>
@@ -117,6 +89,10 @@
 
 <div id="toast"></div>
 <script src="data.js"></script>
+<script src="book3d.js"></script>
+<script src="timing.js"></script>
+<script src="scenes.js"></script>
 <script src="app.js"></script>
+<script src="live.js"></script>
 </body>
 </html>
