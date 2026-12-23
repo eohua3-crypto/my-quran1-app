@@ -48,27 +48,49 @@
 
 <!-- شريط القارئ -->
 <header id="bar">
-  <button id="menuB" class="ib" type="button" aria-label="القائمة">☰</button>
-  <div class="ttl"><b id="ttl">سورة الفاتحة</b><small id="pgno"></small></div>
-  <div class="bl">
-    <button id="reciteB" class="ib" type="button" aria-label="تلاوة السورة">🔊</button>
-    <button id="fsB" class="ib" type="button" aria-label="ملء الشاشة">⛶</button>
-  </div>
+  <button id="menuB" class="ib" type="button" aria-label="الإعدادات">⚙</button>
+  <button id="ttlB" class="ttl" type="button"><b id="ttl">سورة الفاتحة</b><small id="pgno"></small></button>
+  <button id="fsB" class="ib" type="button" aria-label="ملء الشاشة">⛶</button>
 </header>
-<div id="tip">اسحب طرف الصفحة لتقليبها · والمس آية لتعيش معانيها</div>
+<div id="tip">المس آية لشرح معانيها · واضغط ▶ للتلاوة · واسحب الصفحة لتقليبها</div>
 
-<!-- القائمة -->
+<!-- مشغّل التلاوة -->
+<nav id="player" aria-label="التلاوة">
+  <div class="plw"><i id="plb"></i></div>
+  <button id="plt" type="button"></button>
+  <div class="plr">
+    <button id="ixB" class="pk" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h2v2H4zM8 6h12v2H8zM4 11h2v2H4zM8 11h12v2H8zM4 16h2v2H4zM8 16h12v2H8z"/></svg><span>الفهرس</span></button>
+    <button id="plv" class="pk" type="button"><svg viewBox="0 0 24 24"><path d="M4 5l11 7-11 7zM17 5h3v14h-3z"/></svg><span>السابقة</span></button>
+    <button id="plp" type="button"></button>
+    <button id="pln" class="pk" type="button"><svg viewBox="0 0 24 24"><path d="M20 5L9 12l11 7zM4 5h3v14H4z"/></svg><span>التالية</span></button>
+    <button id="pls" class="pk" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg><span>شرح الآية</span></button>
+  </div>
+</nav>
+<div id="veil" hidden></div>
+
+<!-- الفهرس -->
+<div id="index" class="sheet" hidden>
+  <div class="sh-h"><b>الفهرس</b><button class="x" data-close type="button" aria-label="إغلاق">✕</button></div>
+  <div class="xs"><input id="xq" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
+  <div class="sh-b" id="xList"></div>
+</div>
+
+<!-- اختيار الآية -->
+<div id="ayat" class="sheet" hidden>
+  <div class="sh-h"><b id="ayT"></b><button class="x" data-close type="button" aria-label="إغلاق">✕</button></div>
+  <div class="sh-b"><div id="ayG"></div></div>
+</div>
+
+<!-- الإعدادات -->
 <div id="menu" class="sheet" hidden>
-  <div class="sh-h"><b>القائمة</b><button class="x" data-close type="button">✕</button></div>
+  <div class="sh-h"><b>الإعدادات</b><button class="x" data-close type="button" aria-label="إغلاق">✕</button></div>
   <div class="sh-b">
-    <h4>السور</h4>
-    <div id="mSur" class="mlist"></div>
     <h4>القارئ</h4>
     <div id="mRec" class="chips"></div>
-    <h4>الصوت</h4>
-    <div class="chips"><button id="sfxB" type="button" class="on">صوت تقليب الورق</button></div>
-    <h4>المقدمة</h4>
-    <div class="chips"><button id="replayIntro" type="button">إعادة مشهد فتح الكتاب</button></div>
+    <h4>التلاوة</h4>
+    <div class="chips"><button id="repB" type="button">تكرار الآية نفسها</button></div>
+    <h4>أخرى</h4>
+    <div class="chips"><button id="sfxB" type="button" class="on">صوت تقليب الورق</button><button id="fsM" type="button">ملء الشاشة</button><button id="replayIntro" type="button">إعادة مشهد فتح الكتاب</button></div>
   </div>
 </div>
 

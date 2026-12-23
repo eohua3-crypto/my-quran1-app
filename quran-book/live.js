@@ -163,4 +163,4 @@ addEventListener('resize',()=>{if(!on)return;layout();const k=ph==='lift'?'rec':
 addEventListener('keydown',e=>{if(!on)return;if(e.key==='ArrowLeft')next();else if(e.key==='ArrowRight')prev();else if(e.key==='Escape')close();else if(e.key===' ')setPaused(!paused);});
 return{open,close,get on(){return on},get st(){return{ph,wi,pt,lit,play:F&&F.play,ct:au.currentTime,aw:aw.src.slice(-15),clip,cp:!au.paused}},word,toSum};
 })();
-function openScene(sid,vi){if(E.busy)return;stopRecite();SFX.soft();LV.open(sid,vi,document.querySelector(`#front .v[data-s="${sid}"][data-v="${vi}"]`));}
+function openScene(sid,vi){if(E.busy)return;pauseRecite();SFX.soft();LV.open(sid,vi,document.querySelector(`#front .v[data-s="${sid}"][data-v="${vi}"]`));}
