@@ -41,7 +41,7 @@ function pageHTML(p){
   if(!p.first)h+=`<div class="phead"><span>سورة ${s.name}</span><span>${s.id===78?'الجزء الثلاثون':''}</span></div>`;
   if(p.first&&s.bism)h+=`<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
   let v='';for(let i=p.from;i<p.to;i++)v+=verseHTML(s,i)+' ';
-  h+=`<div class="vt${p.sm?' sm':''}">${v}</div><div class="pfoot">${ar(p.no)}</div></div>`;
+  h+=`<div class="vt${s.v.length>7?' long':''}${p.sm?' sm':''}">${v}</div><div class="pfoot">${ar(p.no)}</div></div>`;
   return{cls:p.first?'p-first':'p-paper',html:h};
 }
 
@@ -192,10 +192,10 @@ async function playIntro(){
   introDone=false;opening=false;document.body.classList.remove('reading');$('bar').style.removeProperty('opacity');
   $('intro').hidden=false;cover3d.className='';idx=0;fill(front,0);fill(under,1);
   book.style.transition='none';book.style.transform=POSE_START;book.getBoundingClientRect();book.style.transition='';
-  await sleep(400);$('icap').classList.add('on');
-  await sleep(500);book.style.transform=POSE_REST;
+  await sleep(400);if(opening)return;$('icap').classList.add('on');
+  await sleep(500);if(opening)return;book.style.transform=POSE_REST;
   await sleep(1700);if(opening)return;book.classList.add('float');$('ihint').classList.add('on');$('skip').classList.add('on');
-  await sleep(2600);if(!opening&&!introDone)fingerDemo();
+  await sleep(store.get('seen',0)?1400:2600);if(!opening&&!introDone)fingerDemo();
 }
 async function fingerDemo(){
   const f=$('finger'),r=book.getBoundingClientRect(),tx=r.left+r.width*.5,ty=r.top+r.height*.52;
@@ -276,7 +276,7 @@ function startVerse(vi){
   $('scTitle').textContent=`سورة ${s.name} · الآية ${ar(vi+1)}`;
   $('vline').innerHTML=v.w.map((w,i)=>`<span class="w" data-i="${i}">${w[0]}</span>`).join(' ')+` <span class="an">${ar(vi+1)}</span>`;
   $('segs').innerHTML=v.w.map(()=>'<i><b></b></i>').join('');
-  card.className='';frames.innerHTML='';
+  card.className='';frames.innerHTML='';$('scene').classList.remove('ended');
   v.w.forEach(w=>{if(w[3]){const im=new Image();im.src='img/'+w[3]+'.jpg';}});
   $('nextV').disabled=vi>=s.v.length-1;
   setPaused(false);showWord(0);
@@ -310,7 +310,7 @@ async function versePhase(){
     document.querySelectorAll('#vline .w').forEach((el,k)=>{const a=acc;acc+=weights[k];el.classList.toggle('act',p>=a&&p<acc);el.classList.toggle('done',p>=acc);});};
 }
 function endCard(){
-  clearTimeout(SC.timer);stopAudio();A.ontimeupdate=null;SC.phase='end';card.className='end';
+  clearTimeout(SC.timer);stopAudio();A.ontimeupdate=null;SC.phase='end';card.className='end';$('scene').classList.add('ended');
   document.querySelectorAll('#vline .w').forEach(el=>{el.classList.remove('act');el.classList.add('done');});
   $('endM').textContent=SC.s.v[SC.vi].m;
 }
@@ -361,6 +361,7 @@ addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(E.busy||
   let k=PAGES.findIndex(p=>keep&&p.t===keep.t&&p.s===keep.s&&(keep.t!=='s'||(keep.from>=p.from&&keep.from<p.to)));idx=k<0?0:k;
   SURAHS.forEach(s=>s.page=PAGES.findIndex(p=>p.t==='s'&&p.s===s.id&&p.first));fill(front,idx);if(idx+1<PAGES.length)fill(under,idx+1);updateBar();},200);});
 async function boot(){
+  if(new URLSearchParams(location.search).has('curl'))store.set('turned',1);
   sizeBook();
   const imgs=['scene.jpg','cover_tall.jpg','page.jpg','page_plain.jpg','finger.png'].map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src='img/'+n;}));
   await Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...imgs]),sleep(4000)]);
@@ -372,4 +373,6 @@ async function boot(){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   setTimeout(()=>SURAHS[0].v.forEach(v=>v.w.forEach(w=>{if(w[3]){const i=new Image();i.src='img/'+w[3]+'.jpg';}})),3000);
 }
-boot();
+const Q=new URLSearchParams(location.search);
+if(Q.has('debug'))addEventListener('error',e=>toast('خطأ: '+e.message));
+boot().then(()=>{if(Q.has('curl')){$('skip').click();setTimeout(()=>{beginTurn(1,false);E.P={x:W*(+Q.get('curl')||.6),y:H*.8};constrain(E.P);drawCurl();},2500);}});

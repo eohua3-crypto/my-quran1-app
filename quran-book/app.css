@@ -98,6 +98,8 @@ body.reading #bgshade{background:radial-gradient(ellipse at 50% 45%,rgba(60,40,1
 .bsm{text-align:center;font-family:var(--fq);font-size:5.6cqw;line-height:2;color:#17352c}
 .vt{font-family:var(--fq);font-size:6.3cqw;line-height:2.2;text-align:justify;text-align-last:center;color:var(--ink)}
 .vt.sm{font-size:5.5cqw;line-height:2.15}
+.vt.long{font-size:5.3cqw;line-height:2.1}
+.vt.long.sm{font-size:4.8cqw}
 .v{border-radius:.25em;transition:background .35s,box-shadow .35s;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 .v:active{background:rgba(214,160,30,.30)}
 .v.cur{background:rgba(214,160,30,.30);box-shadow:0 0 0 .12em rgba(214,160,30,.22)}
@@ -124,7 +126,7 @@ body.reading #bgshade{background:radial-gradient(ellipse at 50% 45%,rgba(60,40,1
 body.reading #bar{opacity:1;pointer-events:auto}
 .ttl{flex:1;text-align:center;line-height:1.25}
 .ttl b{display:block;font-family:var(--fq);font-weight:400;font-size:clamp(22px,5vw,28px);color:var(--gold)}
-.ttl small{font-size:15px;color:#cbbd92}
+.ttl small{display:block;font-size:14px;color:#cbbd92;margin-top:1px}
 .bl{display:flex;gap:8px}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,8,.45);border:1px solid rgba(230,195,106,.45);font-size:19px;color:#f4ecd6;backdrop-filter:blur(8px);flex:none}
 .ib.on{background:var(--gold);color:#1d160b}
@@ -173,7 +175,7 @@ body.reading #bar{opacity:1;pointer-events:auto}
 #vline .w.act{color:#ffd978;text-shadow:0 0 22px rgba(255,200,90,.75);transform:translateY(-2px)}
 #vline .an{color:#d8c88f;filter:brightness(1.3)}
 .sc-main{flex:1;min-height:0;width:min(100%,980px);display:flex;flex-direction:column;align-items:center;gap:10px}
-#card{position:relative;width:100%;flex:1;min-height:0;max-height:min(66vh,720px);aspect-ratio:auto;border-radius:26px;overflow:hidden;background:#060815;
+#card{position:relative;width:100%;flex:1;min-height:0;aspect-ratio:auto;border-radius:26px;overflow:hidden;background:#060815;
   box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(230,195,106,.18)}
 #frames{position:absolute;inset:0}
 .fr{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
@@ -245,3 +247,5 @@ body.reading #bar{opacity:1;pointer-events:auto}
 #toast{position:fixed;z-index:400;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:88vw;text-align:center;
   background:#1d1a12;border:1px solid var(--gold);border-radius:12px;padding:9px 16px;font-size:16px;color:#f4ecd6;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
+
+#scene.ended .sc-ctl{visibility:hidden}
