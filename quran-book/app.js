@@ -361,7 +361,6 @@ addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(E.busy||
   let k=PAGES.findIndex(p=>keep&&p.t===keep.t&&p.s===keep.s&&(keep.t!=='s'||(keep.from>=p.from&&keep.from<p.to)));idx=k<0?0:k;
   SURAHS.forEach(s=>s.page=PAGES.findIndex(p=>p.t==='s'&&p.s===s.id&&p.first));fill(front,idx);if(idx+1<PAGES.length)fill(under,idx+1);updateBar();},200);});
 async function boot(){
-  if(new URLSearchParams(location.search).has('curl'))store.set('turned',1);
   sizeBook();
   const imgs=['scene.jpg','cover_tall.jpg','page.jpg','page_plain.jpg','finger.png'].map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src='img/'+n;}));
   await Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...imgs]),sleep(4000)]);
@@ -375,4 +374,4 @@ async function boot(){
 }
 const Q=new URLSearchParams(location.search);
 if(Q.has('debug'))addEventListener('error',e=>toast('خطأ: '+e.message));
-boot().then(()=>{if(Q.has('curl')){$('skip').click();setTimeout(()=>{beginTurn(1,false);E.P={x:W*(+Q.get('curl')||.6),y:H*.8};constrain(E.P);drawCurl();},2500);}});
+boot();
