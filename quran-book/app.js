@@ -261,7 +261,7 @@ function addFrame(w,dur){
   const fr=document.createElement('div');const k=1+Math.floor(Math.random()*4);
   if(w[3]){fr.className='fr k'+k;fr.innerHTML=`<img src="img/${w[3]}.jpg" alt="">`;setAmb('img/'+w[3]+'.jpg');}
   else{fr.className='fr ty';fr.innerHTML=`<div class="tw">${w[0]}</div>`;setAmb('');}
-  fr.style.setProperty('--d',(dur/1000+2)+'s');frames.append(fr);fr.getBoundingClientRect();fr.classList.add('on');
+  card.classList.toggle('tyw',!w[3]);fr.style.setProperty('--d',(dur/1000+2)+'s');frames.append(fr);fr.getBoundingClientRect();fr.classList.add('on');
   const old=[...frames.children].slice(0,-1);setTimeout(()=>old.forEach(o=>o.remove()),1300);
 }
 function openScene(sid,vi){
