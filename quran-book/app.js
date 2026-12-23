@@ -31,14 +31,14 @@ const ORN=`<svg class="orn" viewBox="0 0 200 40" aria-hidden="true"><g fill="non
 function pageHTML(p){
   if(p.t==='idx'){
     return{cls:'p-paper',html:`<div class="inner idx">${ORN}<h2>فهرس الكتاب</h2><div class="sub">اختر سورة، أو قلّب الصفحات بإصبعك</div>
-    <div class="toc">${SURAHS.map(s=>`<button type="button" data-go="${s.id}"><span class="n">${ar(s.id)}</span><span class="nm">سورة ${s.name}</span><span class="mt">${s.info}${s.imgs?'':'<br>صور المشاهد قيد الإعداد'}</span></button>`).join('')}</div>
+    <div class="toc">${SURAHS.map(s=>`<button type="button" data-go="${s.id}"><span class="n">${ar(s.id)}</span><span class="nm">${s.name}</span><span class="mt">${s.info.split('· ')[1]||''}</span></button>`).join('')}</div>
     <div class="how">المس أي آية في الصفحة لتعيش معاني كلماتها<br>واسحب طرف الصفحة الأيسر لتقليبها</div></div>`};}
   if(p.t==='end'){
     return{cls:'p-paper',html:`<div class="inner endp">${ORN}<div class="big">صدق الله العليّ العظيم</div><p>تُضاف السور إلى الكتاب تباعًا بإذن الله،<br>سورةً سورةً مع مشاهد معانيها.</p>${ORN}</div>`};}
   const s=SUR_BY_ID[p.s];let h='';
   if(p.first){h+=`<div class="cart">سورة ${s.name}</div>`;}
   h+=`<div class="inner">`;
-  if(!p.first)h+=`<div class="phead"><span>سورة ${s.name}</span><span>${s.id===78?'الجزء الثلاثون':''}</span></div>`;
+  if(!p.first)h+=`<div class="phead"><span>سورة ${s.name}</span><span>${s.id>=78?'الجزء الثلاثون':''}</span></div>`;
   if(p.first&&s.bism)h+=`<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
   let v='';for(let i=p.from;i<p.to;i++)v+=verseHTML(s,i)+' ';
   h+=`<div class="vt${s.v.length>7?' long':''}${p.sm?' sm':''}">${v}</div><div class="pfoot">${ar(p.no)}</div></div>`;
@@ -143,7 +143,7 @@ async function release(vx){
   if(E.dir>0)endTurn(done);else{ if(done){endTurn(true);} else {E.dir=0;endTurn(false);} }
 }
 function nudge(dir){book.animate([{transform:'none'},{transform:`translateX(${dir>0?-10:10}px)`},{transform:'none'}],{duration:320,easing:'ease-out'});}
-async function goToPage(t){if(E.busy||t===idx)return;const dir=t>idx?1:-1;let n=Math.abs(t-idx);while(n-->0){await turn(dir,{fast:true});}}
+async function goToPage(t){if(E.busy||t===idx)return;if(Math.abs(t-idx)>2){const d=t>idx?1:-1;E.busy=true;fill(under,t);E.on=true;E.dir=d;E.C={x:0,y:H};if(d>0){fill(front,idx);fillFlap(idx);E.P={x:0,y:H};}else{fill(under,idx);fill(front,t);fillFlap(t);E.P={x:2*W,y:H};}drawCurl();SFX.page();await animateP(d>0?{x:2*W,y:H}:{x:0,y:H},760,1);idx=t-d;endTurn(true);return;}const dir=t>idx?1:-1;let n=Math.abs(t-idx);while(n-->0){await turn(dir,{fast:true});}}
 
 /* اللمس: سحب أفقي يقلّب، ونقرة على الحافة تقلّب، ونقرة على آية تفتح مشاهدها */
 let G=null;
@@ -214,7 +214,7 @@ const verseURLs=(s,v)=>{const f=READERS[rdi][0]+'/'+pad(s)+pad(v+1)+'.mp3';retur
 const wordURL=(s,v,w)=>`https://audio.qurancdn.com/wbw/${pad(s)}_${pad(v+1)}_${pad(w+1)}.mp3`;
 const A=new Audio();A.preload='auto';
 /* يشغّل أول رابط يعمل من القائمة؛ يرجع false إن لم يعمل أيّ منها */
-function playSrc(list,onEnd){return new Promise(res=>{let k=0;const tok={};A._tok=tok;
+function playSrc(list,onEnd){return new Promise(res=>{let k=0;const tok={};A._tok=tok;A.ontimeupdate=null;
   const tryNext=()=>{if(A._tok!==tok)return res(false);if(k>=list.length)return res(false);A.onended=()=>{if(A._tok===tok&&onEnd)onEnd()};A.onerror=()=>{k++;tryNext()};A.src=list[k];
     A.play().then(()=>{if(A._tok===tok)res(true)}).catch(()=>{if(A._tok!==tok)return res(false);k++;tryNext()});};tryNext();});}
 function stopAudio(){A._tok={};A.onended=null;A.onerror=null;try{A.pause()}catch(_){}}
@@ -226,9 +226,10 @@ async function reciteFrom(s,v){
   RC={s,v};$('reciteB').classList.add('on');
   const pIdx=PAGES.findIndex(p=>p.t==='s'&&p.s===s&&v>=p.from&&v<p.to);if(pIdx>=0&&pIdx!==idx)await goToPage(pIdx);markVerse();
   const ok=await playSrc(verseURLs(s,v),()=>{const S=SUR_BY_ID[s];if(RC&&v+1<S.v.length)reciteFrom(s,v+1);else stopRecite();});
+  const tr=ok&&TRIM[READERS[rdi][0]]&&TRIM[READERS[rdi][0]][s]&&TRIM[READERS[rdi][0]][s][v];if(tr){const go=()=>{const t=A.currentTime*1000;if(t<tr[0]-600)A.currentTime=(tr[0]-250)/1000;for(let k=2;k<tr.length;k+=2)if(t>tr[k]+250&&t<tr[k+1]-600)A.currentTime=(tr[k+1]-250)/1000;if(t>tr[1]+500&&A.onended){const f=A.onended;A.onended=null;A.ontimeupdate=null;A.pause();f();}};A.ontimeupdate=go;go();}
   if(!ok){stopRecite();toast('تعذّر تشغيل التلاوة الآن، تحقّق من الاتصال بالإنترنت');}
 }
-function stopRecite(){RC=null;stopAudio();$('reciteB').classList.remove('on');markVerse();}
+function stopRecite(){A.ontimeupdate=null;RC=null;stopAudio();$('reciteB').classList.remove('on');markVerse();}
 $('reciteB').onclick=()=>{if(RC){stopRecite();return}const p=PAGES[idx];if(p.t==='s')reciteFrom(p.s,p.from);else reciteFrom(1,0);};
 
 /* ================= القائمة ================= */

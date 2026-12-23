@@ -48,3 +48,9 @@
 body.intro3 #stage,body.intro3 #world{visibility:hidden}
 #ihint{font-size:clamp(17px,4vw,23px)}
 .cart{transform:translateY(-20%)}
+.idx{gap:1.2cqw!important;justify-content:flex-start!important;padding-top:3cqw}
+.idx .orn{width:24cqw!important}.idx h2{font-size:6.4cqw!important;line-height:1.2!important}.idx .how{font-size:2.9cqw!important;margin-top:1cqw!important;line-height:1.6!important}.idx .sub{font-size:3cqw!important;line-height:1.4!important}
+.toc{display:grid!important;grid-template-columns:repeat(3,1fr);gap:1cqw!important;margin-top:.6cqw!important}
+.toc button{padding:.5cqw 1.4cqw!important;gap:1.2cqw!important;border-radius:1.4cqw!important}
+.toc .n{width:4.6cqw!important;height:4.6cqw!important;font-size:2.2cqw!important}.toc .nm{font-size:3.5cqw!important;line-height:1.35!important;white-space:nowrap}.toc .mt{display:none}
+.idx .how{display:none}
