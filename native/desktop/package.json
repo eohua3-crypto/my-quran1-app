@@ -1,5 +1,5 @@
 {"name":"quran-book","productName":"كتاب القرآن","version":"1.0.0","description":"كتاب القرآن التفاعلي","author":"علي","main":"main.js","private":true,
 "scripts":{"dist":"electron-builder --win nsis --x64 --publish never"},
 "devDependencies":{"electron":"33.2.1","electron-builder":"25.1.8"},
-"build":{"appId":"iq.eohua.quranbook","productName":"QuranBook","files":["main.js","icon.png","www/**"],"asar":true,"compression":"normal","electronLanguages":["ar","en-US"],
+"build":{"publish":null,"appId":"iq.eohua.quranbook","productName":"QuranBook","files":["main.js","icon.png","www/**"],"asar":true,"compression":"normal","electronLanguages":["ar","en-US"],
 "win":{"icon":"icon.ico","target":"nsis"},"nsis":{"oneClick":true,"perMachine":false,"shortcutName":"كتاب القرآن","artifactName":"QuranBook-Setup.exe","createDesktopShortcut":"always","runAfterFinish":true}}}
