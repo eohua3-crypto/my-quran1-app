@@ -299,6 +299,12 @@ $('plp').onclick=playBtn;$('pln').onclick=()=>step(1);$('plv').onclick=()=>step(
 $('pls').onclick=()=>{const p=PAGES[idx];let s,v;if(RC){s=RC.s;v=RC.v}else{s=p.s;v=p.from}openScene(s,v);};
 
 /* ================= الفهرس واختيار الآية والإعدادات ================= */
+/* داخل تطبيق الهاتف أو الحاسبة؛ وإلا فالمتصفّح، وفيه نعرض التنزيل */
+const NATIVE=!!window.NativeApp||location.protocol==='app:',REL='https://github.com/eohua3-crypto/my-quran1-app/releases/latest/download/';
+window.appBack=()=>{const o=[...document.querySelectorAll('.sheet')].filter(x=>!x.hidden).pop();if(o){if(o.id==='filmS')$('fC').click();else{o.hidden=true;$('veil').hidden=true;}return true;}if(LV.on){LV.close();return true;}return false;};
+window.appPause=()=>{if(LV.on)LV.pause();};
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('dlP').hidden=false;});addEventListener('appinstalled',()=>{inst=null;$('dlP').hidden=true;toast('ثُبّت التطبيق على جهازك');});
+$('dlS').hidden=NATIVE;$('dlA').href=REL+'QuranBook.apk';$('dlW').href=REL+'QuranBook-Setup.exe';$('dlP').onclick=async()=>{if(!inst)return;const e=inst;inst=null;$('dlP').hidden=true;await e.prompt();};
 const showSheet=id=>{document.querySelectorAll('.sheet').forEach(x=>x.hidden=true);$('veil').hidden=!id;if(id)$(id).hidden=false;};
 function buildIndex(q=''){
   const n=strip(q).replace(/[أإآٱ]/g,'ا').trim(),d=n.replace(/[٠-٩]/g,c=>AR.indexOf(c));const cur=RC?RC.s:PAGES[idx]&&PAGES[idx].s;
@@ -344,7 +350,7 @@ async function boot(){
   dustLoop($('dust'),34,{col:'255,240,205',alpha:.5,r:[.6,1.8],v:.22,rise:.05});
   $('loader').classList.add('out');setTimeout(()=>$('loader').remove(),900);
   playIntro();
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&!NATIVE)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 const Q=new URLSearchParams(location.search);
 if(Q.has('debug'))addEventListener('error',e=>toast('خطأ: '+e.message));

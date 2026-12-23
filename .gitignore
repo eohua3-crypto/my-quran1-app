@@ -1,0 +1,6 @@
+native/android/**/build/
+native/android/.gradle/
+native/desktop/node_modules/
+native/desktop/dist/
+native/desktop/www/
+*.keystore

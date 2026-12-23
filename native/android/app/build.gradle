@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'iq.eohua.quranbook'
+  compileSdk 35
+  defaultConfig { applicationId 'iq.eohua.quranbook'; minSdk 24; targetSdk 34; versionCode((System.getenv('VCODE') ?: '1').toInteger()); versionName(System.getenv('VNAME') ?: '1.0') }
+  buildFeatures { buildConfig true }
+  sourceSets { main { assets.srcDirs = ['build/web'] } }
+  androidResources { noCompress 'mp3', 'webp', 'woff2', 'jpg', 'png' }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { abortOnError false; checkReleaseBuilds false }
+}
+/* نسخة الويب نفسها داخل التطبيق، فيعمل بلا إنترنت */
+tasks.register('web', Sync) { from("$rootDir/../../quran-book") { exclude 'sw.js', 'img/book_*.png', 'img/finger.png' }; into("$projectDir/build/web/www") }
+preBuild.dependsOn 'web'

@@ -138,3 +138,5 @@ body.reciting #tip{opacity:0}
 .rdb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:right;padding:9px 16px;border-radius:14px;border:1px solid rgba(230,195,106,.28);background:rgba(255,255,255,.04);min-height:58px}
 .rdb b{font:400 17px/1.6 'Readex Pro',sans-serif;color:#f4ecd6}.rdb small{font:400 13px/1.5 'Readex Pro',sans-serif;color:#b9ad86}
 .rdb.on{border-color:var(--gold);background:rgba(230,195,106,.16)}.rdb.on b{color:var(--gold)}
+
+a.rdb{text-decoration:none}#dlS .rdb{width:100%;margin-top:8px}.rdb[hidden]{display:none}
