@@ -49,9 +49,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '20'}
       - run: |
+          set +e +o pipefail
           cp -r quran-book native/desktop/www && rm -f native/desktop/www/sw.js native/desktop/www/img/book_*.png native/desktop/www/img/finger.png
-          cd native/desktop && npm i --no-audit --no-fund
-          npm run dist 2>&1 | tee ../../win.log; r=${PIPESTATUS[0]}; gh release upload $T ../../win.log --clobber; [ $r = 0 ]
+          cd native/desktop; npm i --no-audit --no-fund > ../../win.log 2>&1
+          npm run dist 2>&1 | tee -a ../../win.log; r=${PIPESTATUS[0]}; gh release upload $T ../../win.log --clobber; [ $r = 0 ] || exit 1
           gh release upload $T dist/QuranBook-Setup.exe --clobber
       - timeout-minutes: 8
         run: |
