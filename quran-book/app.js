@@ -187,7 +187,7 @@ function dustLoop(cv,count,opts){const c=cv.getContext('2d');let w,h,dpr,P=[];
 /* ================= المقدمة: الكتاب يهبط ثم يُفتح ================= */
 const cover3d=$('cover3d');let introDone=false,opening=false;
 const POSE_START='translateY(-115vh) rotateX(28deg) rotateZ(-9deg) scale(.58)';
-const POSE_REST='translateY(5vh) rotateX(16deg) rotateZ(-3deg) scale(.6)';
+const POSE_REST='translateY(-1vh) rotateX(14deg) rotateZ(-3deg) scale(.56)';
 async function playIntro(){
   introDone=false;opening=false;document.body.classList.remove('reading');$('bar').style.removeProperty('opacity');
   $('intro').hidden=false;cover3d.className='';idx=0;fill(front,0);fill(under,1);
