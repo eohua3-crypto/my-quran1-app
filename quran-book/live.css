@@ -120,3 +120,14 @@ body.reciting #tip{opacity:0}
 #live[data-ph=sum] #lcap,#live[data-ph=lift] #lcap{opacity:0}
 #lcont{min-width:104px}
 @media (max-width:560px){#lcont,#lspd{font-size:12px!important;padding:8px 9px!important;min-width:0}#lctl{gap:7px!important}#lctl .i{width:42px;height:42px}}
+
+/* التصوير الداخلي */
+#filmS{z-index:130;max-height:88vh}
+.frow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.frow label{flex:1;display:flex;align-items:center;gap:10px;font:400 16px 'Readex Pro',sans-serif}
+#filmS select{flex:1;height:48px;border-radius:12px;border:1px solid rgba(230,195,106,.45);background:#231d10;color:#f4ecd6;font:400 17px 'Readex Pro',sans-serif;padding:0 12px}
+.fck{display:flex;align-items:center;gap:10px;font:400 16px 'Readex Pro',sans-serif;min-height:44px}.fck[hidden]{display:none}.fck input{width:22px;height:22px;accent-color:#e6c36a}
+#fI,#fR,#fS{font:400 15px/1.9 'Readex Pro',sans-serif;color:#e9dfc0;margin:8px 0}#fI b{color:var(--gold);font-weight:400}
+.fbig{display:block;width:100%;min-height:52px;font-size:17px;margin-top:10px}.lb:disabled{opacity:.4}
+.fbar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.fbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
+#fV,#fM{display:block;margin:0 auto;max-height:52vh;max-width:100%;border-radius:14px;background:#000}#fV[hidden],#fM[hidden]{display:none}
+@media (max-width:560px){#ltop .lb:not(.i){padding:8px 12px;font-size:13.5px}#lcount{font-size:12px}#lcount:not(:empty)::before{display:none}}

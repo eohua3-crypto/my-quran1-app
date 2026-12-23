@@ -216,7 +216,7 @@ const wordURL=(s,v,w)=>`https://audio.qurancdn.com/wbw/${pad(s)}_${pad(v+1)}_${p
 const A=new Audio();A.preload='auto';
 /* ================= مشغّل التلاوة =================
    RC: الآية الحالية؛ paused: متوقّفة مؤقتًا. كل تشغيل جديد يلغي ما قبله. */
-let RC=null,rTok=0,rCancel=null,repeat=store.get('rep',false);const nextA=new Audio();nextA.preload='auto';
+let RC=null,rTok=0,rCancel=null,repeat=store.get('rep',false);
 const verseOn=(p,s,v)=>p&&p.t==='s'&&p.s===s&&v>=p.from&&v<p.to;
 const playing=()=>!!RC&&!RC.paused;
 function markVerse(){document.querySelectorAll('#front .v').forEach(el=>el.classList.toggle('cur',!!RC&&+el.dataset.s===RC.s&&+el.dataset.v===RC.v));}
@@ -241,14 +241,29 @@ function playFile(s,v){return new Promise(res=>{
   A.ontimeupdate=()=>{const t=A.currentTime*1000;if(tr){for(let q=2;q<tr.length;q+=2)if(t>tr[q]+250&&t<tr[q+1]-600){A.currentTime=(tr[q+1]-250)/1000;return;}if(t>tr[1]+450){A.pause();fin('end');return;}}
     const a=tr?tr[0]:0,b=tr?tr[1]:(A.duration||1)*1000;$('plb').style.width=Math.max(0,Math.min(100,(t-a)/(b-a)*100))+'%';};
   load();});}
+const PT=new Track(A);
+/* تلاوة متصلة من آية إلى آخر السورة؛ وتتبعها الصفحة والعنوان */
+async function playSpan(s,v,only){
+  if(rCancel)rCancel();let go=null,done=false,iv=0;const fin=x=>{if(done)return;done=true;clearInterval(iv);A.ontimeupdate=A.onplaying=A.onended=null;rCancel=null;go(x);};
+  const pr=new Promise(r=>go=r);rCancel=()=>{fin('cancel');PT.id++;try{A.pause()}catch(_){}};
+  A.onended=A.onerror=A.onloadedmetadata=null;
+  const ok=PT.has(READERS[rdi][0],s,v)&&!only||await PT.open(READERS[rdi][0],s,v,only);if(done)return pr;if(!ok){done=true;rCancel=null;return playFile(s,v);}
+  const lead=x=>PT.base[x]+Math.max(0,PT.d[x].tr[0]-250);PT.seek(lead(v));A.playbackRate=1;
+  const loop=()=>{if(done||!RC)return;PT.tick();const last=only||PT.done&&RC.v+1>=PT.next;
+    if(!only){if(repeat){if(PT.tail(RC.v)){PT.seek(lead(RC.v));if(A.ended||A.paused&&!RC.paused)A.play().catch(()=>{});}}else{const n=PT.at();if(n!==RC.v){RC.v=n;ui();follow();}}}
+    if((only||last&&!repeat)&&PT.tail(only?v:RC.v)){A.pause();fin('end');return;}
+    const q=only?v:RC.v,d=PT.d[q];if(d)$('plb').style.width=Math.max(0,Math.min(100,(PT.t()-PT.base[q]-d.tr[0])/(d.tr[1]-d.tr[0])*100))+'%';};
+  A.ontimeupdate=loop;A.onended=loop;iv=setInterval(loop,60);A.onplaying=()=>{if(RC&&RC.loading){RC.loading=false;ui();}};
+  if(!RC||!RC.paused)A.play().catch(e=>{if(!done&&e&&e.name==='NotAllowedError')pauseRecite();});
+  return pr;
+}
 async function reciteFrom(s,v,o={}){
   const my=++rTok,S=SUR_BY_ID[s];RC={s,v,paused:false,loading:true};ui();follow();
-  if(v===0&&s!==1&&!o.noBism){RC.bism=true;ui();const r=await playFile(1,0);if(my!==rTok)return;RC.bism=false;RC.loading=true;ui();if(r==='cancel')return;}
-  const n=repeat?null:v+1<S.v.length?[s,v+1]:null;if(n)nextA.src=verseURLs(n[0],n[1])[0];
-  const r=await playFile(s,v);if(my!==rTok||r==='cancel')return;
+  if(v===0&&s!==1&&!o.noBism){RC.bism=true;ui();const r=await playSpan(1,0,true);if(my!==rTok)return;RC.bism=false;RC.loading=true;ui();if(r==='cancel')return;}
+  const r=await playSpan(s,v);if(my!==rTok||r==='cancel')return;
   if(r==='fail'){RC.paused=true;RC.loading=false;RC.dead=true;ui();toast('تعذّر تشغيل التلاوة، تحقّق من الإنترنت ثم اضغط تشغيل');return;}
-  if(repeat){reciteFrom(s,v,{noBism:true});return;}
-  if(v+1<S.v.length)reciteFrom(s,v+1);else{const q=SURAHS[SURAHS.indexOf(S)+1];if(q)reciteFrom(q.id,0);else stopRecite();}
+  if(repeat){reciteFrom(s,RC.v,{noBism:true});return;}
+  if(RC.v+1<S.v.length)reciteFrom(s,RC.v+1,{noBism:true});else{const q=SURAHS[SURAHS.indexOf(S)+1];if(q)reciteFrom(q.id,0);else stopRecite();}
 }
 function pauseRecite(){if(!RC||RC.paused)return;RC.paused=true;RC.loading=false;try{A.pause()}catch(_){}ui();}
 function stopRecite(){rTok++;if(rCancel)rCancel();RC=null;ui();}
