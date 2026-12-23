@@ -23,7 +23,7 @@ const LV=(()=>{
 const {S,cl,rg}=SCN,el=$('live'),cv=$('lc'),g=cv.getContext('2d'),box=$('lrows');
 let W,H,dpr,raf=0,last=0,on=false,paused=false,ph='',pt=0,s,vi,v,cur=-1,far=-1,cells=[],bars=[],R={},bg=[[4,4,9],[5,6,16]],hist=[],tl=[],tr=null,tok=0,mode='',vt=0,ready=false,slow=0,cap=3.2e6,userScroll=0;
 let cont=store.get('cont',true),wake=null,off=0,solo=false,hold=false;
-let ri=store.get('lrate',0);if(!RATES[ri])ri=0;
+let ri=0;const loadRate=()=>{ri=store.get('rate_'+READERS[rdi][0],READERS[rdi][3]);if(!RATES[ri])ri=0;};loadRate();
 const au=new Audio();au.preload='auto';au.preservesPitch=au.webkitPreservesPitch=true;const LT=new Track(au);
 const rate=()=>RATES[ri][0];
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;if(W*H*dpr*dpr>cap)dpr=Math.sqrt(cap/(W*H));const a=Math.round(W*dpr),b=Math.round(H*dpr);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;}g.setTransform(dpr,0,0,dpr,0,0);}
@@ -41,7 +41,7 @@ const KEY=()=>READERS[rdi][0];
 /* الآية جزء من مجرى صوتي واحد؛ off موضع بدايتها فيه */
 async function loadAudio(my){
   let ok=LT.has(KEY(),s.id,vi)||await LT.open(KEY(),s.id,vi);if(my!==tok)return;solo=!ok;
-  if(!ok){au.src='https://everyayah.com/data/'+KEY()+'/'+pad(s.id)+pad(vi+1)+'.mp3';ok=await meta();if(my!==tok)return;}
+  if(!ok){au.src=verseURLs(s.id,vi)[0];ok=await meta();if(my!==tok)return;}
   bind();mode=ok?'audio':'timer';
 }
 function bind(){
@@ -57,6 +57,7 @@ function play(){if(mode!=='audio'||paused)return;au.playbackRate=rate();au.play(
 
 function go(p){ph=p;pt=0;el.dataset.ph=p;}
 async function open(sid,i,from){
+  loadRate();spd();rdn();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>{wake=x}).catch(()=>{});}catch(_){}
   s=SUR_BY_ID[sid];const first=!on;on=true;el.hidden=false;document.body.classList.add('live');if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}await start(i,first?from:null);
 }
@@ -136,9 +137,13 @@ box.onclick=e=>{const c=e.target.closest('.c');if(c){if(ph==='sum')setPaused(fal
 $('lnext').onclick=()=>{if(vi+1<s.v.length)start(vi+1,null,true);else{const n=SURAHS[SURAHS.indexOf(s)+1];if(n){s=n;hist=[];start(0,null,true);}}};$('lagain').onclick=()=>{hist=[];start(vi>=s.v.length-1?0:vi,null,true);};$('lback').onclick=close;
 const taf=()=>{if(ph!=='sum')setPaused(true);const t=v.t;$('tafBody').innerHTML=(t.length?t.map(n=>`<div class="note ${n[0]}"><div class="s">${n[1]}</div><p>${n[2]}</p></div>`).join(''):'<p class="tafnote">لا توجد ملاحظة موثّقة لهذه الآية من الميزان أو الأمثل فيما جُمع حتى الآن.</p>')+'<p class="tafnote">الملاحظات مختصرة بتصرّف من تفسير الميزان للعلّامة الطباطبائي والأمثل للشيخ مكارم الشيرازي، وليست نصًّا حرفيًّا.</p>';$('tafS').hidden=false;};
 $('ltaf').onclick=taf;$('ltaf2').onclick=taf;
-const spd=()=>$('lspd').textContent='السرعة: '+RATES[ri][1];spd();$('lspd').onclick=()=>{ri=(ri+1)%RATES.length;store.set('lrate',ri);spd();au.playbackRate=rate();};
+const spd=()=>$('lspd').textContent='السرعة: '+RATES[ri][1];spd();$('lspd').onclick=()=>{ri=(ri+1)%RATES.length;store.set('rate_'+KEY(),ri);spd();au.playbackRate=rate();};
+const rdn=()=>$('lrd').textContent='القارئ: '+READERS[rdi][1].split(' · ')[0]+' ▾';rdn();
+$('lrd').onclick=()=>{if(ph!=='sum')setPaused(true);$('rdL').innerHTML=rdList();$('rdS').hidden=false;};
+$('rdL').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;$('rdS').hidden=true;setReader(+b.dataset.r);start(vi,null,true);};
+function setReader(i){rdi=i;store.set('reader2',i);loadRate();spd();rdn();buildMenu();}
 addEventListener('resize',()=>{if(!on)return;layout();hist.forEach(h=>h.R={...R});cells.forEach((c,k)=>{c.classList.toggle('act',k===cur);c.classList.toggle('done',k<=far);});if(ph==='sum')$('lsum').style.top=(box.offsetTop+box.offsetHeight+H*.035)+'px';});
 addEventListener('keydown',e=>{if(!on)return;if(e.key==='ArrowLeft')$('lnx').click();else if(e.key==='ArrowRight')$('lpv').click();else if(e.key==='Escape')close();else if(e.key===' ')$('lpp').click();});
-return{open,close,jump,finish,get ctx(){return{s,vi,rate:rate(),key:KEY(),hist}},hold(x){hold=x;if(x)setPaused(true);},pause(){if(ph!=='sum')setPaused(true);},get on(){return on},get st(){return{vi,k:hist.length?hist[hist.length-1].k:'',ph,cur,far,mode,ready,t:Math.round(now()),cp:!au.paused,T:LT.t(),r:au.playbackRate}}};
+return{setReader,open,close,jump,finish,get ctx(){return{s,vi,rate:rate(),key:KEY(),hist}},hold(x){hold=x;if(x)setPaused(true);},pause(){if(ph!=='sum')setPaused(true);},get on(){return on},get st(){return{vi,k:hist.length?hist[hist.length-1].k:'',ph,cur,far,mode,ready,t:Math.round(now()),cp:!au.paused,T:LT.t(),r:au.playbackRate}}};
 })();
 function openScene(sid,vi){if(E.busy)return;pauseRecite();SFX.soft();LV.open(sid,vi,document.querySelector(`#front .v[data-s="${sid}"][data-v="${vi}"]`));}

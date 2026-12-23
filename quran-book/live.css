@@ -131,3 +131,10 @@ body.reciting #tip{opacity:0}
 .fbar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.fbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
 #fV,#fM{display:block;margin:0 auto;max-height:52vh;max-width:100%;border-radius:14px;background:#000}#fV[hidden],#fM[hidden]{display:none}
 @media (max-width:560px){#ltop .lb:not(.i){padding:8px 12px;font-size:13.5px}#lcount{font-size:12px}#lcount:not(:empty)::before{display:none}}
+
+/* القرّاء */
+#lrd{background:none;border:0;color:#ffd694;font:400 14px/1.6 'Readex Pro',sans-serif;padding:3px 0 8px;min-height:32px}
+#rdS{z-index:130}#rdL,#mRec{display:grid;gap:8px;padding-top:8px}
+.rdb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:right;padding:9px 16px;border-radius:14px;border:1px solid rgba(230,195,106,.28);background:rgba(255,255,255,.04);min-height:58px}
+.rdb b{font:400 17px/1.6 'Readex Pro',sans-serif;color:#f4ecd6}.rdb small{font:400 13px/1.5 'Readex Pro',sans-serif;color:#b9ad86}
+.rdb.on{border-color:var(--gold);background:rgba(230,195,106,.16)}.rdb.on b{color:var(--gold)}

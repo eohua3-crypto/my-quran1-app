@@ -73,7 +73,7 @@ function stage(all,title,reader,q){
   }};
 }
 const TITLE=n=>e=>e.bis?'سورة '+n:'سورة '+n+' · الآية '+ar(e.i+1);
-const READ=k=>'تلاوة الشيخ '+{M:'محمد صدّيق المنشاوي',H:'محمود خليل الحصري',A:'عبد الباسط عبد الصمد'}[k[0]];
+const READ=k=>'تلاوة الشيخ '+{M:'محمد صدّيق المنشاوي',H:'محمود خليل الحصري',A:'عبد الباسط عبد الصمد',K:'كريم منصوري',P:'شهريار پرهيزگار'}[k[0]];
 const fonts=()=>Promise.all([`40px "Amiri Quran"`,`30px "Amiri"`,`700 30px "Amiri"`,`16px "Readex Pro"`].map(f=>document.fonts.load(f,'بسم الله'))).then(()=>SCN.hd());
 /* ---------- صنع الفيديو ---------- */
 async function make({key,sid,from,to,rate,bism},on){
@@ -104,9 +104,9 @@ const MAX=300;let C=null,busy=false,url=null,file=null;const mmss=t=>{t=Math.max
 const names=()=>`سورة ${C.s.name} ${+$('ff').value===+$('ft').value?'الآية '+(+$('ff').value+1):+$('ff').value||+$('ft').value<C.s.v.length-1?'الآيات '+(+$('ff').value+1)+'-'+(+$('ft').value+1):''}`.trim();
 function info(){const a=+$('ff').value,b=+$('ft').value,t=FILM.est(C.key,C.s.id,a,b,C.rate)+($('fb').checked&&!$('fbL').hidden?7:0);$('fbL').hidden=!(a===0&&C.s.id!==1);$('fI').innerHTML=t>MAX?`المدّة نحو <b>${mmss(t)}</b>، وهي طويلة على ذاكرة الجهاز. اختر آيات أقل (حتى ٥ دقائق) واصنعها على أجزاء.`:`المدّة نحو <b>${mmss(t)}</b> · الحجم نحو <b>${ar(Math.max(1,Math.round(t*.83)))}</b> ميغابايت · عموديّ ١٠٨٠×١٩٢٠`;$('fGo').disabled=t>MAX;}
 function show(x){for(const k of['fSet','fRun','fDone'])$(k).hidden=k!==x;}
-$('lfilm').onclick=()=>{C=LV.ctx;LV.hold(false);LV.pause();const o=C.s.v.map((_,i)=>`<option value="${i}">${ar(i+1)}</option>`).join('');$('ff').innerHTML=$('ft').innerHTML=o;const n=C.s.v.length-1;let a=0,b=n;if(FILM.est(C.key,C.s.id,0,n,C.rate)>MAX){a=C.vi;b=a;while(b<n&&FILM.est(C.key,C.s.id,a,b+1,C.rate)<90)b++;}$('ff').value=a;$('ft').value=b;$('fT').textContent='تصوير سورة '+C.s.name;show('fSet');info();$('filmS').hidden=false;};
+$('lfilm').onclick=()=>{C=LV.ctx;LV.hold(false);LV.pause();const o=C.s.v.map((_,i)=>`<option value="${i}">${ar(i+1)}</option>`).join('');$('ff').innerHTML=$('ft').innerHTML=o;const n=C.s.v.length-1;let a=0,b=n;if(FILM.est(C.key,C.s.id,0,n,C.rate)>MAX){a=C.vi;b=a;while(b<n&&FILM.est(C.key,C.s.id,a,b+1,C.rate)<90)b++;}$('ff').value=a;$('ft').value=b;$('fr').innerHTML=READERS.map((r,i)=>`<option value="${i}" ${i===rdi?'selected':''}>${r[1]}</option>`).join('');$('fT').textContent='تصوير سورة '+C.s.name;show('fSet');info();$('filmS').hidden=false;};
 $('ff').onchange=()=>{if(+$('ft').value<+$('ff').value)$('ft').value=$('ff').value;info();};$('ft').onchange=()=>{if(+$('ff').value>+$('ft').value)$('ff').value=$('ft').value;info();};$('fb').onchange=info;
-$('fOne').onclick=()=>{$('ff').value=$('ft').value=C.vi;info();};$('fAll').onclick=()=>{$('ff').value=0;$('ft').value=C.s.v.length-1;info();};
+$('fr').onchange=()=>{LV.setReader(+$('fr').value);const c=LV.ctx;C.key=c.key;C.rate=c.rate;info();};$('fOne').onclick=()=>{$('ff').value=$('ft').value=C.vi;info();};$('fAll').onclick=()=>{$('ff').value=0;$('ft').value=C.s.v.length-1;info();};
 const prog=(s,k,eta)=>{$('fP').style.width=(k*100).toFixed(1)+'%';$('fS').textContent=s+' '+ar(Math.floor(k*100))+'٪'+(eta!=null?' · بقي نحو '+mmss(eta):'');};
 $('fGo').onclick=async()=>{if(busy)return;busy=true;LV.hold(true);show('fRun');prog('التحضير',0);let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(_){}
   try{const r=await FILM.make({key:C.key,sid:C.s.id,from:+$('ff').value,to:+$('ft').value,rate:C.rate,bism:$('fb').checked&&!$('fbL').hidden},prog);done(new File([r.blob],names().replace(/ +/g,'_')+'.mp4',{type:'video/mp4'}),`${ar(r.w)}×${ar(r.h)} · ${mmss(r.len)} · ${ar((r.blob.size/1048576).toFixed(1))} م.ب`);}

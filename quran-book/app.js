@@ -209,9 +209,14 @@ function hideTip(){$('tip').classList.remove('on');store.set('turned',1);}
 $('skip').onclick=e=>{e.stopPropagation();opening=true;finishIntro();};
 
 /* ================= التلاوة ================= */
-const READERS=[['Minshawy_Mujawwad_192kbps','المنشاوي · مجوَّد'],['Husary_Mujawwad_64kbps','الحصري · مجوَّد'],['Abdul_Basit_Murattal_192kbps','عبد الباسط · مرتَّل']];
-let rdi=store.get('reader',0);if(!(rdi>=0&&rdi<READERS.length))rdi=0;
-const verseURLs=(s,v)=>{const f=READERS[rdi][0]+'/'+pad(s)+pad(v+1)+'.mp3';return['https://everyayah.com/data/'+f,'https://raw.githubusercontent.com/iptvchecker/content-everyayah/main/data/'+f];};
+/* القارئ: المجلد، الاسم، الوصف، السرعة الابتدائية (0 بطيئة، 2 عاديّة)، وهل يعيد الآيات */
+const READERS=[['Husary_128kbps','الحصري · مرتَّل','بطيء واضح، لا يعيد',2],['Karim_Mansoori_40kbps','كريم منصوري · إيران','الأبطأ، خاشع، لا يعيد إلا في آيتين',2],['Parhizgar_48kbps','شهريار پرهيزگار · إيران','واضح للتعليم والحفظ، لا يعيد',0],
+  ['Abdul_Basit_Murattal_192kbps','عبد الباسط · مرتَّل','قد يعيد في بعض الآيات',0],['Minshawy_Mujawwad_192kbps','المنشاوي · مجوَّد','يعيد الآيات كثيرًا',0],['Husary_Mujawwad_64kbps','الحصري · مجوَّد','يعيد في بعض الآيات',0]];
+const LOCAL=new Set(READERS.slice(0,3).map(r=>r[0]));
+let rdi=store.get('reader2',0);if(!(rdi>=0&&rdi<READERS.length))rdi=0;
+const verseURL=(key,s,v)=>(LOCAL.has(key)?'audio/':'https://raw.githubusercontent.com/iptvchecker/content-everyayah/main/data/')+key+'/'+pad(s)+pad(v+1)+'.mp3';
+const verseURLs=(s,v)=>{const k=READERS[rdi][0],u=verseURL(k,s,v);return LOCAL.has(k)?[u]:['https://everyayah.com/data/'+k+'/'+pad(s)+pad(v+1)+'.mp3',u];};
+const rdList=()=>READERS.map((r,i)=>`<button type="button" data-r="${i}" class="rdb ${i===rdi?'on':''}"><b>${r[1]}</b><small>${r[2]}</small></button>`).join('');
 const wordURL=(s,v,w)=>`https://audio.qurancdn.com/wbw/${pad(s)}_${pad(v+1)}_${pad(w+1)}.mp3`;
 const A=new Audio();A.preload='auto';
 /* ================= مشغّل التلاوة =================
@@ -308,11 +313,11 @@ $('plt').onclick=()=>{const p=PAGES[idx],s=RC?RC.s:p.t==='s'?p.s:0;if(!s){recite
   $('ayG').innerHTML=S.v.map((_,i)=>`<button type="button" data-v="${i}" class="${RC&&RC.v===i?'on':''}">${ar(i+1)}</button>`).join('');$('ayG').dataset.s=s;showSheet('ayat');};
 $('ayG').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;showSheet();reciteFrom(+$('ayG').dataset.s,+b.dataset.v,{noBism:true});};
 function buildMenu(){
-  $('mRec').innerHTML=READERS.map((r,i)=>`<button type="button" data-r="${i}" class="${i===rdi?'on':''}">${r[1]}</button>`).join('');
+  $('mRec').innerHTML=rdList();
   $('sfxB').classList.toggle('on',SFX.on);$('repB').classList.toggle('on',repeat);
 }
 $('menuB').onclick=()=>{buildMenu();showSheet('menu');};
-$('mRec').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rdi=+b.dataset.r;store.set('reader',rdi);buildMenu();toast('القارئ: '+READERS[rdi][1]);
+$('mRec').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rdi=+b.dataset.r;store.set('reader2',rdi);buildMenu();toast('القارئ: '+READERS[rdi][1]);
   if(RC){const {s,v,paused}=RC;if(paused)stopRecite();else reciteFrom(s,v,{noBism:true});}};
 $('sfxB').onclick=()=>{SFX.on=!SFX.on;buildMenu();};
 $('repB').onclick=()=>{repeat=!repeat;store.set('rep',repeat);buildMenu();toast(repeat?'ستتكرّر الآية نفسها حتى توقفها':'تتابع التلاوة إلى الآية التالية');};

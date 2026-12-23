@@ -10,7 +10,7 @@ function parse(b){let i=0,sr=0,n=1152,info=0;const f=[];if(b[0]===73&&b[1]===68&
   const cut=info?2:0,k=f.slice(cut);let z=0;k.forEach(x=>z+=x[1]);const u=new Uint8Array(z);z=0;k.forEach(x=>{u.set(b.subarray(x[0],x[0]+x[1]),z);z+=x[1];});
   return k.length?{u,ms:k.length*n/sr*1000,cut:cut*n/sr*1000}:null;}
 async function get(key,s,v){const f=key+'/'+pad(s)+pad(v+1)+'.mp3';if(mem.has(f))return mem.get(f);if(mem.size>14)mem.delete(mem.keys().next().value);
-  const p=(async()=>{for(let k=0;k<2;k++)try{const c=new AbortController(),h=setTimeout(()=>c.abort(),20000),r=await fetch('https://raw.githubusercontent.com/iptvchecker/content-everyayah/main/data/'+f,{signal:c.signal});if(r.ok){const x=parse(new Uint8Array(await r.arrayBuffer()));clearTimeout(h);if(x)return x;}}catch(_){}mem.delete(f);return null;})();
+  const p=(async()=>{for(let k=0;k<2;k++)try{const c=new AbortController(),h=setTimeout(()=>c.abort(),20000),r=await fetch(verseURL(key,s,v),{signal:c.signal});if(r.ok){const x=parse(new Uint8Array(await r.arrayBuffer()));clearTimeout(h);if(x)return x;}}catch(_){}mem.delete(f);return null;})();
   mem.set(f,p);return p;}
 /* بداية الصوت ونهايته ومواضع الصمت الطويل داخل الآية، بعد طرح الحشو المحذوف */
 function trim(key,s,v,x){const T=TRIM[key]&&TRIM[key][s]&&TRIM[key][s][v];return T?T.map(t=>Math.max(0,Math.min(x.ms,t-x.cut))):[0,x.ms];}
