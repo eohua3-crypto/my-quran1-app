@@ -115,3 +115,8 @@ body.reciting #tip{opacity:0}
 .paused #lds:not(:empty){display:block;margin:6px auto 0;max-width:640px;padding:10px 18px;border-radius:16px;background:rgba(8,6,18,.78);border:1px solid rgba(255,214,148,.3)}
 #live[data-ph=sum] #lctl{opacity:0}
 #lsum{text-align:center}.lbs{justify-content:center}
+
+#lcap{position:absolute;left:5%;right:5%;bottom:calc(max(74px,8.2vh) + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--fu);font-size:clamp(17px,2.9vmin,25px);line-height:1.6;color:#fff;text-shadow:0 1px 3px #000,0 0 16px rgba(0,0,0,.9);transition:opacity .5s;pointer-events:none}
+#live[data-ph=sum] #lcap,#live[data-ph=lift] #lcap{opacity:0}
+#lcont{min-width:104px}
+@media (max-width:560px){#lcont,#lspd{font-size:12px!important;padding:8px 9px!important;min-width:0}#lctl{gap:7px!important}#lctl .i{width:42px;height:42px}}

@@ -91,6 +91,7 @@
     <div class="chips"><button id="repB" type="button">تكرار الآية نفسها</button></div>
     <h4>أخرى</h4>
     <div class="chips"><button id="sfxB" type="button" class="on">صوت تقليب الورق</button><button id="fsM" type="button">ملء الشاشة</button><button id="replayIntro" type="button">إعادة مشهد فتح الكتاب</button></div>
+    <p class="tafnote">الرسوم مبنيّة على: Fluent Emoji (MIT)، Twemoji (CC BY 4.0)، game-icons.net (CC BY 3.0)، وحصان Quaternius (CC0). توقيت الكلمات: quran-align (CC BY 4.0).</p>
   </div>
 </div>
 
@@ -101,7 +102,8 @@
   <div id="ltop"><div id="lcount"></div><div style="display:flex;gap:8px"><button id="ltaf" class="lb" type="button">التفسير</button><button id="lclose" class="lb i" type="button" aria-label="العودة إلى الكتاب">✕</button></div></div>
   <div id="linfo"><div id="lhd"></div><div><div id="lrt"></div><div id="lds"></div></div></div>
   <div id="lsum"><p id="lmean"></p><div class="lbs"><button id="lnext" class="lb g" type="button">الآية التالية</button><button id="lagain" class="lb" type="button">إعادة الآية</button><button id="ltaf2" class="lb" type="button">التفسير</button><button id="lback" class="lb" type="button">العودة إلى الكتاب</button></div></div>
-  <div id="lctl"><button id="lpv" class="lb i" type="button" aria-label="الكلمة السابقة">❯</button><button id="lpp" class="lb i" type="button" aria-label="إيقاف مؤقت">❚❚</button><button id="lnx" class="lb i" type="button" aria-label="الكلمة التالية">❮</button><button id="lspd" class="lb" type="button"></button></div>
+  <div id="lctl"><button id="lpv" class="lb i" type="button" aria-label="الآية السابقة">❯</button><button id="lpp" class="lb i" type="button" aria-label="إيقاف مؤقت">❚❚</button><button id="lnx" class="lb i" type="button" aria-label="الآية التالية">❮</button><button id="lspd" class="lb" type="button"></button><button id="lcont" class="lb" type="button"></button></div>
+  <div id="lcap"></div>
   <div id="tafS" class="sheet" hidden>
     <div class="sh-h"><b>التفسير · الميزان والأمثل</b><button class="x" data-close type="button">✕</button></div>
     <div class="sh-b" id="tafBody"></div>
@@ -114,6 +116,8 @@
 <script src="book3d.js"></script>
 <script src="timing.js"></script>
 <script src="scenes.js"></script>
+<script src="icons.js"></script>
+<script src="pics.js"></script>
 <script src="app.js"></script>
 <script src="live.js"></script>
 </body>
