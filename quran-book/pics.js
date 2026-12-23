@@ -202,6 +202,7 @@ D('valleycamel',[18,14,28],[96,70,56],(g,o)=>{dunes(g,o,SA,.62,5,.03);I(g,o,'cam
 D('trench',[24,8,8],[116,34,12],(g,o)=>{for(const u of[.14,.32,.68,.86])I(g,o,'person',u,.34,.24,.1,{tint:[190,140,150],a:.85});flames(g,o,.62,54);gl(g,()=>{for(let i=0;i<=30;i++)g.lineTo(o.X(i/30),o.Y(.54)+Math.sin(i*1.7)*o.M*.012)},SA,.95,3);});
 D('news',[10,14,34],[58,56,84],(g,o)=>{I(g,o,'scroll',.5,.34,.44,0,{dy:bob(o)});haze(g,o.X(.5),o.Y(.34),o.M*.4,GO,.6);for(let i=0;i<5;i++)I(g,o,'person',.1+i*.2,.82,.24,.2+i*.05,{tint:[SK,GO,PU,GR,SK][i]});});
 
+window.PX={S,D,I,TAU,rays,dunes,stars,dust,rainf,grass,flames,beam,water,sky,haze,orb,dot,ln,gl,P,Q,hs,rg,mix,GO,WH,EM,herd};
 /* ========== صورة كل آية ========== */
 const V={
 1:'1 bism,2 hamd,3 mercy,4 scales,5 kneel,6 road,7 road',

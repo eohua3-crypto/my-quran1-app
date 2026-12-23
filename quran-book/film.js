@@ -57,13 +57,13 @@ function stage(all,title,reader,q){
     const ws=it.map(p=>wide(p[0],p[2]));let tot=ws.reduce((p,c)=>p+c+9,-9),k=Math.min(1,W*.9/tot),x=W/2+tot*k/2;g.save();it.forEach((p,j)=>{g.save();g.translate(x,y);g.scale(k,k);txt(g,p[0],0,0,p[2],p[1],a,'right',['rgba(0,0,0,.75)',9]);g.restore();x-=(ws[j]+9)*k;});g.restore();}
   return{R0:L[0].R,frame(g,tm,dt,dur){
     let n=0;for(let i=0;i<all.length;i++)if(tm>=all[i].t)n=i;
-    if(n!==vi){pre=vi>=0?{n:vi,lit,wi}:null;vi=n;wi=far=-1;lit=[];vt=tm;R={...L[n].R};scene(PICMAIN(all[n].sid,all[n].i)||'stars',null,1.5);}
+    if(n!==vi){pre=vi>=0?{n:vi,lit,wi}:null;vi=n;wi=far=-1;lit=[];vt=tm;R={...L[n].R};scene(PICFIRST(all[n].sid,all[n].i)||'stars',null,1.7);}
     const e=all[n];let bar=null;for(const w of e.w)if(tm>=w[0]-.07){bar=[w[1],cl((tm-w[0])/(w[2]-w[0])),w];}
-    if(bar&&bar[0]!==wi){ow=wi;wi=bar[0];wt=tm;far=Math.max(far,wi);const w=e.v.w[wi],k=PIC(e.sid,e.i,wi,w),dr=bar[2][2]-bar[2][0];if(!(w.pt&&k===PICMAIN(e.sid,e.i)||dr<.52))scene(k,w,S[k].pic?1.5:Math.max(1,Math.min(4,3.8/Math.max(.8,dr))));}
+    if(bar&&bar[0]!==wi){ow=wi;wi=bar[0];wt=tm;far=Math.max(far,wi);const w=e.v.w[wi],k=PIC(e.sid,e.i,wi,w),dr=bar[2][2]-bar[2][0];if(dr>=.3)scene(k,w,S[k].pic?Math.max(1.4,Math.min(2.8,2.4/Math.max(.5,dr))):Math.max(1,Math.min(4,3.8/Math.max(.8,dr))));}
     for(let i=0;i<e.v.w.length;i++){const to=i===wi?2:i<=far?1:0;lit[i]=(lit[i]||0)+(to-(lit[i]||0))*Math.min(1,dt*11);}
     const top=hist[hist.length-1],tc=S[top.k].c;for(let i=0;i<2;i++)for(let j=0;j<3;j++)bg[i][j]+=(tc[i][j]-bg[i][j])*(tm<.05?1:Math.min(1,dt*3));
     g.setTransform(q,0,0,q,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';const l=g.createLinearGradient(0,0,0,H);l.addColorStop(.12,rg(bg[0].map(Math.round),1));l.addColorStop(1,rg(bg[1].map(Math.round),1));g.fillStyle=l;g.fillRect(0,0,W,H);
-    hist.forEach((h,i)=>{const on=i===hist.length-1;h.t+=dt*(h.t<3.6?h.f:1);h.a+=((on?1:0)-h.a)*Math.min(1,dt*(on?4:3.4));for(const z in R)h.R[z]+=(R[z]-h.R[z])*Math.min(1,dt*4.5);if(h.a<.012)return;g.save();g.globalAlpha=h.a;S[h.k].f(g,h.R,h.t,h.L,h.w);g.restore();});
+    hist.forEach((h,i)=>{const on=i===hist.length-1;h.t+=dt*(h.t<3.6?h.f:1);h.a+=((on?1:0)-h.a)*Math.min(1,dt*(on?5.5:4.6));for(const z in R)h.R[z]+=(R[z]-h.R[z])*Math.min(1,dt*4.5);if(h.a<.012)return;g.save();g.globalAlpha=h.a;S[h.k].f(g,h.R,h.t,h.L,h.w);g.restore();});
     g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
     {const a=L[n].cy-60,d=g.createLinearGradient(0,a,0,H);d.addColorStop(0,'rgba(5,3,10,0)');d.addColorStop(.4,'rgba(5,3,10,.5)');d.addColorStop(1,'rgba(5,3,10,.62)');g.fillStyle=d;g.fillRect(0,a,W,H-a);}
     const p=tm-vt,x=pre?1-cl(p/.3):0,m=pre?eio((p-.22)/.5):eio(p/.6);if(x>0){verse(g,pre.n,x,pre.lit,x,null);info(g,pre.n,pre.wi,x,0);}

@@ -67,7 +67,7 @@ function swap(){
   $('lsum').classList.remove('on');$('linfo').classList.remove('on');$('lcount').textContent='سورة '+s.name+' · الآية '+ar(vi+1)+' من '+ar(s.v.length);go('flow');
   box.style.transition='none';box.style.transform='none';layout();box.scrollTop=0;
   box.animate([{opacity:0},{opacity:0,offset:.32},{opacity:1}],{duration:720,easing:'ease-out'});$('lcap').animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:800,easing:'ease-out'});
-  scene(PICMAIN(s.id,vi)||'stars',null,1.5);
+  scene(PICFIRST(s.id,vi)||'stars',null,1.7);
 }
 /* الصوت ماضٍ لا يُمسّ؛ الذي يتبدّل هو المكتوب والمرسوم فقط */
 function advance(i){vi=i;v=s.v[vi];cur=far=-1;userScroll=0;swap();bind();ph='sync';el.dataset.ph='sync';}
@@ -87,7 +87,7 @@ async function start(i,from,flow){
 }
 function begin(at){
   go('sync');box.style.transition='transform 1s cubic-bezier(.5,.05,.15,1)';box.style.transform='none';$('lsum').classList.remove('on');
-  if(!hist.length)scene(PICMAIN(s.id,vi)||'stars',null,1.5);seek(at==null?startT():at);play();
+  if(!hist.length)scene(PICFIRST(s.id,vi)||'stars',null,1.7);seek(at==null?startT():at);play();
 }
 function scene(k,w,f){const top=hist[hist.length-1];if(top&&top.k===k)return;hist.push({k,t:S[k].pic?.15:.6,f,L:w&&k===w.sc?w.lb:null,w:w?w[0]:'',R:{...R}});if(hist.length>3)hist.shift();}
 /* إظهار كلمة لحظة نطقها */
@@ -100,8 +100,8 @@ function show(i,dur){
   $('lrt').innerHTML=w[2]&&w[2]!=='—'?`<span>الجذر</span> <b>${w[2]}</b>`:'';
   const d=w[1].replace(/[.،]/g,'').trim();$('lds').textContent=d===h.join(' ').trim()||d===gl?'':w[1];inf.classList.add('on');
   /* الصورة: صورة الآية، وتتبدّل عند الكلمة المحسوسة؛ والأدوات القصيرة لا تقطعها */
-  const k=PIC(s.id,vi,i,w),top=hist[hist.length-1];if(top&&(w.pt&&k===PICMAIN(s.id,vi)||dur<520))return;
-  scene(k,w,S[k].pic?1.5:Math.max(1,Math.min(4,3.8/Math.max(.8,dur/1000))));
+  const k=PIC(s.id,vi,i,w),top=hist[hist.length-1];if(top&&dur<300)return;
+  scene(k,w,S[k].pic?Math.max(1.4,Math.min(2.8,2400/Math.max(500,dur))):Math.max(1,Math.min(4,3.8/Math.max(.8,dur/1000))));
 }
 function spanOf(k){return[tl[k][0],k+1<tl.length?tl[k+1][0]:Math.max(tl[k][0]+500,tr?tr[1]:tl[k][0]+1800)];}
 function finish(){
@@ -124,7 +124,7 @@ function frame(n){
   const top=hist[hist.length-1],lit=(ph==='sync'||ph==='flow')&&top,tc=lit?S[top.k].c:ph==='sum'?[[8,8,20],[30,22,54]]:[[4,4,9],[5,6,16]];
   for(let i=0;i<2;i++)for(let j=0;j<3;j++)bg[i][j]+=(tc[i][j]-bg[i][j])*Math.min(1,dt*3);
   g.globalAlpha=1;const l=g.createLinearGradient(0,0,0,H);l.addColorStop(.12,rg(bg[0].map(Math.round),1));l.addColorStop(1,rg(bg[1].map(Math.round),1));g.fillStyle=l;g.fillRect(0,0,W,H);
-  hist.forEach((h,i)=>{const o=i===hist.length-1&&(ph==='sync'||ph==='flow'),q=i===hist.length-1&&ph==='sum'?.22:0;h.t+=dt*(h.t<3.6?h.f:1);h.a=(h.a||0)+((o?1:q)-(h.a||0))*Math.min(1,(paused?.016:dt)*(o?4:3.4));for(const z in R)h.R[z]+=(R[z]-h.R[z])*Math.min(1,dt*4.5);if(h.a<.012)return;g.save();g.globalAlpha=h.a;S[h.k].f(g,h.R,h.t,ph==='sum'?null:h.L,h.w);g.restore();g.globalAlpha=1;});
+  hist.forEach((h,i)=>{const o=i===hist.length-1&&(ph==='sync'||ph==='flow'),q=i===hist.length-1&&ph==='sum'?.22:0;h.t+=dt*(h.t<3.6?h.f:1);h.a=(h.a||0)+((o?1:q)-(h.a||0))*Math.min(1,(paused?.016:dt)*(o?5.5:4.6));for(const z in R)h.R[z]+=(R[z]-h.R[z])*Math.min(1,dt*4.5);if(h.a<.012)return;g.save();g.globalAlpha=h.a;S[h.k].f(g,h.R,h.t,ph==='sum'?null:h.L,h.w);g.restore();g.globalAlpha=1;});
   if(ph==='sync'||ph==='flow'){const a=R.y+R.h-40,d=g.createLinearGradient(0,a,0,H);d.addColorStop(0,'rgba(5,3,10,0)');d.addColorStop(.45,'rgba(5,3,10,.42)');d.addColorStop(1,'rgba(5,3,10,.6)');g.fillStyle=d;g.fillRect(0,a,W,H-a);}
 }
 function setPaused(p){paused=p;$('lpp').textContent=p?'▶':'❚❚';$('lpp').setAttribute('aria-label',p?'تشغيل':'إيقاف مؤقت');el.classList.toggle('paused',p);if(p)try{au.pause()}catch(_){}else if(ph==='sync'){LT.v0(0);LT.tgt=1;play();}}
